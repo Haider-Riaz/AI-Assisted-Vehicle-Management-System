@@ -1,0 +1,36 @@
+# env
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+venv/
+.venv/
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# node
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# media and logs
+backend/media/
+backend/backups/
+backend/staticfiles/
+docs/_build/
+e2e/.mail/
+*.log
+
+# editor and os
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

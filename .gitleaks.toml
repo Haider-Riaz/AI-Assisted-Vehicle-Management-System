@@ -1,0 +1,9 @@
+title = "apexfleet.ai"
+
+[extend]
+useDefault = true
+
+# made-up passwords of accounts that exist only during tests
+[[allowlists]]
+description = "test passwords"
+regexes = ['''(?i)^Karachi-Road-2026$''', '''^Brand-New-Pass-9$''', '''^Other-Pass-2026$''']
