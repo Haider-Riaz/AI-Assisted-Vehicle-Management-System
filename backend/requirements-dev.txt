@@ -1,0 +1,7 @@
+-r requirements.txt
+bandit>=1.9
+black>=26.0
+pip-audit>=2.10
+pytest>=9.0
+pytest-cov>=7.0
+pytest-django>=4.12
