@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+
+/* light */
+:root {
+  color-scheme: light;
+  --canvas: #f3f8fb;
+  --surface: #fbfdfe;
+  --sunken: #e6f0f7;
+  --line: rgb(12 38 62 / 0.13);
+  --ink: #0c1f33;
+  --muted: #4c6277;
+  --accent: #268dd9;
+  --accent-ink: #0d64a8;
+  --accent-soft: #d3e8f8;
+  --accent-deep: #0f5a96;
+  --button: #1069ae;
+  --button-hover: #0c5692;
+  --button-ink: #f6fbfe;
+  --loss: #b23c2a;
+  --loss-soft: #f8e2dd;
+  --tone-1: #268dd9;
+  --tone-2: #0f5a96;
+  --tone-3: #8cc6ee;
+  --tone-4: #5f7c93;
+  --tone-5: #c3d5e2;
+}
+
+/* dark */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #0a121b;
+  --surface: #0f1a26;
+  --sunken: #142332;
+  --line: rgb(180 215 245 / 0.13);
+  --ink: #e6eff7;
+  --muted: #8fa6ba;
+  --accent: #268dd9;
+  --accent-ink: #72bdf2;
+  --accent-soft: #123049;
+  --accent-deep: #8fcdf8;
+  --button: #3b9de5;
+  --button-hover: #63b4ee;
+  --button-ink: #06121d;
+  --loss: #f28f78;
+  --loss-soft: #3a1f1c;
+  --tone-1: #268dd9;
+  --tone-2: #a5d8fa;
+  --tone-3: #14609e;
+  --tone-4: #7d95a8;
+  --tone-5: #34495b;
+}
+
+/* theme */
+@theme inline {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-deep: var(--accent-deep);
+  --color-button: var(--button);
+  --color-button-hover: var(--button-hover);
+  --color-button-ink: var(--button-ink);
+  --color-loss: var(--loss);
+  --color-loss-soft: var(--loss-soft);
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* base */
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* type */
+@utility display {
+  font-stretch: 122%;
+  font-weight: 620;
+  letter-spacing: -0.03em;
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@utility figures {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
