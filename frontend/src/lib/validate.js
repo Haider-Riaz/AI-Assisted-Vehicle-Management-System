@@ -22,4 +22,29 @@ export function focus_error(form, errors) {
   return Boolean(name)
 }
 
+// numbers
+export const to_number = (value) => {
+  const text = String(value).replaceAll(',', '').trim()
+  return /^\d+(\.\d{1,2})?$/.test(text) ? Number(text) : NaN
+}
+
+export function amount_error(value, { zero = false, max = 1e9 } = {}) {
+  const amount = to_number(value)
+  if (Number.isNaN(amount)) return 'Enter an amount in numbers, like 6500'
+  if (!zero && amount === 0) return 'Enter an amount above 0'
+  if (amount > max) return `Enter ${max.toLocaleString('en-US')} or less`
+  return undefined
+}
+
+export function whole_error(value, max = 2000000) {
+  if (!/^\d+$/.test(String(value).replaceAll(',', '').trim())) return 'Enter a whole number'
+  return to_number(value) > max ? `Enter ${max.toLocaleString('en-US')} or less` : undefined
+}
+
 export const required = (value, message) => (String(value ?? '').trim() ? undefined : message)
+
+// dates
+export function past_date_error(value, today) {
+  if (!value) return 'Choose a date'
+  return value > today ? 'Choose today or an earlier date' : undefined
+}

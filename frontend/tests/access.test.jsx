@@ -9,6 +9,7 @@ import { ApiError, post } from '../src/lib/api.js'
 
 let user
 vi.mock('../src/store/Session.jsx', () => ({ useSession: () => ({ user }) }))
+vi.mock('../src/store/Store.jsx', () => ({ default: ({ children }) => children }))
 vi.mock('../src/lib/api.js', async (original) => ({ ...(await original()), post: vi.fn() }))
 afterEach(() => {
   cleanup()
