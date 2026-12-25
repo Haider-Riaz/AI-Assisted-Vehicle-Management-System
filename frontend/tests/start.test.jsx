@@ -2,6 +2,17 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+// missing in the test browser
+vi.mock('../src/components/RaceLine.jsx', () => ({ default: () => null }))
+vi.stubGlobal('matchMedia', () => ({ matches: true }))
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    disconnect() {}
+  },
+)
+
 const owner = {
   id: 1,
   name: 'Sample Owner',
@@ -27,7 +38,7 @@ beforeEach(async () => {
 })
 afterEach(() => {
   cleanup()
-  vi.unstubAllGlobals()
+  localStorage.clear()
 })
 
 const open = (path) =>
@@ -49,7 +60,35 @@ test.each(['/', '/personal', '/dealer', '/unknown'])(
 test('T-WEB-71 a signed-in user opens their own profile and signs out', async () => {
   user = owner
   open('/dealer')
-  expect(await screen.findByText('Sample Owner')).toBeTruthy()
+  expect(await screen.findAllByText('Sample Owner')).not.toHaveLength(0)
   fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
   expect(await screen.findByRole('button', { name: 'Sign in' })).toBeTruthy()
+})
+
+test('T-WEB-72 the theme button changes the colours and remembers the choice', async () => {
+  user = null
+  document.documentElement.dataset.theme = 'light'
+  open('/login')
+  fireEvent.click(await screen.findByRole('button', { name: 'Use dark mode' }))
+  expect(document.documentElement.dataset.theme).toBe('dark')
+  expect(localStorage.getItem('theme')).toBe('dark')
+  expect(screen.getByRole('button', { name: 'Use light mode' })).toBeTruthy()
+})
+
+test('T-WEB-73 the menu on phones opens, and closes with Escape', async () => {
+  user = owner
+  open('/personal')
+  fireEvent.click(await screen.findByRole('button', { name: 'Open menu' }))
+  expect(screen.getByRole('button', { name: 'Close menu' })).toBeTruthy()
+  fireEvent.keyDown(window, { key: 'Escape' })
+  expect(screen.queryByRole('button', { name: 'Close menu' })).toBeNull()
+})
+
+test('T-WEB-74 a sign-out that fails is explained', async () => {
+  user = owner
+  open('/personal')
+  const button = await screen.findByRole('button', { name: 'Sign out' })
+  fetch.mockRejectedValue(new TypeError('failed'))
+  fireEvent.click(button)
+  expect(await screen.findByText(/not answering/)).toBeTruthy()
 })
