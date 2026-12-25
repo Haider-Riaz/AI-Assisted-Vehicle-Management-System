@@ -1,14 +1,16 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import DocumentsPage from '../src/pages/personal/DocumentsPage.jsx'
 import RemindersPage from '../src/pages/personal/RemindersPage.jsx'
 import VehiclesPage from '../src/pages/personal/VehiclesPage.jsx'
 import AlertBell from '../src/components/AlertBell.jsx'
 import StoreProvider from '../src/store/Store.jsx'
 import { ApiError, api } from '../src/lib/api.js'
 import { add_days, today } from '../src/lib/dates.js'
+import { file_id } from '../src/lib/files.js'
 import { reminder_state } from '../src/store/ledger.js'
-import { amount_error, past_date_error } from '../src/lib/validate.js'
+import { amount_error, file_error, past_date_error } from '../src/lib/validate.js'
 
 vi.mock('../src/lib/api.js', async (original) => ({ ...(await original()), api: vi.fn() }))
 vi.mock('../src/components/AppShell.jsx', () => ({ default: ({ children }) => children }))
@@ -30,7 +32,7 @@ let records
 let answer
 
 beforeEach(() => {
-  records = { cars: [{ ...car, archived: false }], reminders: [], alerts: [] }
+  records = { cars: [{ ...car, archived: false }], reminders: [], documents: [], alerts: [] }
   answer = () => ({})
   api.mockImplementation(async (method, path, body) =>
     path === 'personal/records/' ? records : answer(method, path, body),
@@ -150,6 +152,48 @@ test.each([
 test('T-WEB-28 dates may be today but not tomorrow', () => {
   expect(past_date_error(today, today)).toBeUndefined()
   expect(past_date_error(add_days(today, 1), today)).toBeTruthy()
+})
+
+test.each([
+  ['a.pdf', 'application/pdf', '%PDF-1.4', true],
+  ['a.jpg', 'image/jpeg', 'not a photo', false],
+  ['a.svg', 'image/svg+xml', '<svg>', false],
+])('T-WEB-29 checks file %s', async (name, kind, content, fine) => {
+  expect(!(await file_error(new File([content], name, { type: kind })))).toBe(fine)
+})
+
+test('T-WEB-30 uploads a file only once', async () => {
+  answer = () => ({ id: 'f1' })
+  const value = { name: 'a.pdf', type: 'application/pdf', file: new File(['%PDF'], 'a.pdf') }
+  expect([await file_id(value), await file_id(value), await file_id(null)]).toEqual([
+    'f1',
+    'f1',
+    null,
+  ])
+  expect(changes()).toHaveLength(1)
+})
+
+// documents
+test('T-WEB-35 a document needs a file and a name', async () => {
+  open(<DocumentsPage />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Add document' }))
+  fireEvent.submit(document.querySelector('form'))
+  expect(screen.getByText('Choose a file to upload')).toBeTruthy()
+  expect(screen.getByText('Name the document')).toBeTruthy()
+  expect(changes()).toEqual([])
+})
+
+test('T-WEB-36 an expired document is shown first and marked', async () => {
+  const file = { id: 'f1', name: 'a.pdf', type: 'application/pdf', size: 10 }
+  records.documents = [
+    { id: 'd1', title: 'Licence', type: 'Licence', expires: add_days(today, 100), file },
+    { id: 'd2', title: 'Policy', type: 'Insurance', expires: add_days(today, -1), file },
+  ]
+  open(<DocumentsPage />)
+  expect(await screen.findByText('Expired 1 day ago')).toBeTruthy()
+  expect(screen.getByText('1 document has expired')).toBeTruthy()
+  const names = screen.getAllByRole('button', { name: /^Open (Licence|Policy)/ })
+  expect(names[0].getAttribute('aria-label')).toBe('Open Policy')
 })
 
 // alerts
