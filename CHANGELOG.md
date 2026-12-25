@@ -21,3 +21,4 @@
 - personal dashboard
 - customers, sales, deposits and payments
 - tests that users cannot reach the records of others
+- monthly reports with CSV and PDF download
