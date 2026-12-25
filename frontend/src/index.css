@@ -119,6 +119,36 @@
 }
 
 /* motion */
+@keyframes pop {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  80% {
+    transform: scale(0.93);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.2);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 @keyframes settle {
   from {
     opacity: 0;
@@ -126,8 +156,51 @@
   }
 }
 
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 0.65s ease-out backwards;
+}
+
+.extend {
+  transform-box: fill-box;
+  transform-origin: left;
+  animation: grow 0.8s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+.car-idle {
+  animation: breathe 1.5s ease-in-out infinite;
+}
+
+.rise {
+  transform-origin: bottom;
+  animation: rise 0.8s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+.sign {
+  transform-origin: bottom left;
+  animation: rise 0.5s var(--ease-glide) backwards;
+}
+
 .settle {
   animation: settle 0.5s var(--ease-glide) backwards;
+}
+
+.blink {
+  animation: blink 1s ease-in-out infinite;
+}
+
+/* theme switch */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -137,5 +210,42 @@
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* print */
+@media print {
+  :root,
+  [data-theme='dark'] {
+    color-scheme: light;
+    --canvas: #ffffff;
+    --surface: #fbfdfe;
+    --sunken: #e6f0f7;
+    --line: rgb(12 38 62 / 0.13);
+    --ink: #0c1f33;
+    --muted: #4c6277;
+    --accent: #268dd9;
+    --accent-ink: #0d64a8;
+    --accent-soft: #d3e8f8;
+    --accent-deep: #0f5a96;
+    --button: #1069ae;
+    --button-hover: #0c5692;
+    --button-ink: #f6fbfe;
+    --loss: #b23c2a;
+    --loss-soft: #f8e2dd;
+    --tone-1: #268dd9;
+    --tone-2: #0f5a96;
+    --tone-3: #8cc6ee;
+    --tone-4: #5f7c93;
+    --tone-5: #c3d5e2;
+  }
+
+  aside,
+  header.print-hide {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
   }
 }

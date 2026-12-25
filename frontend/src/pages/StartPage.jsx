@@ -1,28 +1,26 @@
-import { useState } from 'react'
-import Button from '../components/Button.jsx'
-import Notice from '../components/Notice.jsx'
+import AppShell from '../components/AppShell.jsx'
+import Facts from '../components/Facts.jsx'
+import PageHead from '../components/PageHead.jsx'
+import Panel from '../components/Panel.jsx'
+import { profiles } from '../data/users.js'
 import { useSession } from '../store/Session.jsx'
 
 // signed-in page, until the dashboards are added
 export default function StartPage({ role }) {
-  const { user, sign_out } = useSession()
-  const [failure, set_failure] = useState(null)
-  const is_dealer = role === 'dealer'
+  const { user } = useSession()
 
   return (
-    <main className="mx-auto grid min-h-svh max-w-md content-center gap-6 px-6">
-      <h1 className="display text-3xl">{is_dealer ? user.showroom : user.name}</h1>
-      <p className="text-muted">
-        You are signed in as {user.email}, with a {is_dealer ? 'dealership' : 'personal owner'}{' '}
-        profile.
-      </p>
-      <Notice>{failure}</Notice>
-      <Button
-        className="justify-self-start"
-        onClick={() => sign_out().catch((error) => set_failure(error.message))}
-      >
-        Sign out
-      </Button>
-    </main>
+    <AppShell role={role}>
+      <PageHead title="Dashboard" />
+      <Panel title="Your account" className="max-w-md">
+        <Facts
+          items={[
+            ['Name', user.name],
+            ['Email', user.email],
+            ['Account type', profiles[role].kind],
+          ]}
+        />
+      </Panel>
+    </AppShell>
   )
 }

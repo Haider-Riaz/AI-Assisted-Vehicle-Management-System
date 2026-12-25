@@ -7,3 +7,5 @@
 - automatic tests, style checks and security scans
 - accounts with email confirmation, sign in and password reset
 - lockout, rate limits, protected cookies and forgery checks
+- shared layout, menus, and light and dark mode
+- installable app with an offline page
