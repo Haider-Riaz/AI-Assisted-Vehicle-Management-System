@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "apps.vehicles",
     "apps.documents",
     "apps.inventory",
+    "apps.sales",
     "apps.expenses",
     "apps.reminders",
 ]
@@ -228,6 +229,7 @@ IMPORT_CHARGES = {
     "other": "Other costs",
 }
 CURRENCIES = ["JPY", "USD", "GBP", "AED", "PKR"]
+PAYMENT_METHODS = ["Bank transfer", "Pay order", "Cash", "Cheque"]
 
 # region
 LANGUAGE_CODE = "en-gb"
