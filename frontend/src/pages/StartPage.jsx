@@ -5,7 +5,7 @@ import Panel from '../components/Panel.jsx'
 import { profiles } from '../data/users.js'
 import { useSession } from '../store/Session.jsx'
 
-// signed-in page, until the dashboards are added
+// signed-in page, until the dealership dashboard is added
 export default function StartPage({ role }) {
   const { user } = useSession()
 
