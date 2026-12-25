@@ -1,6 +1,6 @@
 # Test plan
 
-Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
+Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-REM`, `T-ALR`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
 
 ## Accounts (FR1)
 
@@ -86,6 +86,41 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-VEH-05 | Plate | Repeated plate | Same plate for the same owner, then another owner | Refused, then accepted | Unique per owner | Valid and invalid |
 | T-VEH-06 | Delete car | Not offered | DELETE request | Error 405 | History is kept | Invalid |
 
+## Reminders (FR5, UC2)
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-REM-01 | Next date | Month ends, leap year, year change | Four dates | Last valid day of the month | Date arithmetic | Valid |
+| T-REM-02 | Set reminder | No trigger, past date, passed mileage, outside each limit | Nine requests | Error on the field | UC2 error 1 | Invalid |
+| T-REM-03 | Set reminder | Boundaries | Today, one km ahead, 90 days warning | Saved | Edges of the valid partition | Valid |
+| T-REM-04 | One-time reminder | Open, done, undone | Done twice, snooze, undo twice | Only allowed steps work | All state transitions | Valid and invalid |
+| T-REM-05 | Repeating reminder | Date and mileage | Done | Next date and mileage set | State transition | Valid |
+| T-REM-06 | Snooze | With and without a date | Snooze | One week later, refused without a date | State check | Valid and invalid |
+| T-REM-07 | Snooze | Overdue | 30 days late | One week from today | State transition | Valid |
+| T-REM-08 | Set reminder | Protected field | done_on typed in | Ignored | Input rights | Invalid |
+
+## Reminder emails and alerts (FR5, UC2)
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-ALR-01 | When to warn | Before, on and after the warning day | 15, 14, 0, 1 and -1 days | Nothing, soon, soon, nothing, late | Boundary values | Valid |
+| T-ALR-02 | When to warn | Mileage | 501, 500, 0 and -1 km left | Nothing, soon, soon, late | Boundary values | Valid |
+| T-ALR-03 | Email | Job runs twice | One reminder | One email, no number plate in it | Nobody is told twice | Valid |
+| T-ALR-04 | Email | Soon, then overdue | Two runs | Second email | State transition | Valid |
+| T-ALR-05 | Email | Several reminders | Two reminders | One email with both | Digest | Valid |
+| T-ALR-06 | Email | Far away, done, archived car, email off, disabled user | Five states | No email | All states | Valid |
+| T-ALR-07 | Alert | Snoozed | Snooze, then close again | Alert goes, new email later | State transition | Valid |
+| T-ALR-08 | Privacy | Two owners | One reminder each | Each sees only their own | Access control | Valid |
+| T-ALR-09 | Email failure | Mail service down, then back | Two runs | Alert in the app, then sent | UC2 error 2 | Invalid |
+| T-ALR-10 | Email failure | Always failing | Six runs | Stops after five | Boundary value | Invalid |
+| T-ALR-11 | Email failure | One of two owners | One run | The other email is sent | Reliability | Invalid |
+| T-ALR-12 | Clear alerts | Own and another user's | Two requests | Only own alerts are cleared | Access control | Valid |
+| T-ALR-13 | Daily job | Old sign-in records | One run | Email sent, old records removed, cars kept | Maintenance job | Valid |
+| T-ALR-14 | Brevo | Accepted | One email | Correct request | Integration | Valid |
+| T-ALR-15 | Brevo | Wrong key, server error, no connection | Three failures | Plain reason, key never shown | Deliberate failure | Invalid |
+| T-ALR-16 | Sign-up | Brevo refuses | New account | Sign-up still answers | Deliberate failure | Invalid |
+| T-ALR-17 | Due text | Today | Due date is today | "due today" | Boundary value | Valid |
+
 ## Pages (NFR1)
 
 | ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
@@ -130,3 +165,6 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-WEB-32 | Add car | Repeated plate | "lea 1" for a second car | Stopped at the field | Client check | Invalid |
 | T-WEB-33 | Add car | Correct details | Mileage "12,500" | Saved as 12500, message shown | Normal use | Valid |
 | T-WEB-34 | Archive car | Archive, then undo | Two clicks | Both changes reach the server | Correction | Valid |
+| T-WEB-25 | Reminders | Undo | Snooze, undo | Both sent in order | State transition | Valid |
+| T-WEB-26 | Reminder state | Overdue, soon, later | -1, 0, 14 and 15 days, 500 and 501 km | Right state on each side of the limit | Boundary values | Valid |
+| T-WEB-31 | Alerts | Failed email | Open, then clear | Count, reason, empty bell | UC2 error 2 | Invalid |

@@ -28,7 +28,8 @@ let App
 async function answer(path) {
   if (path.endsWith('logout/')) user = null
   if (path.endsWith('logout/')) return new Response(null, { status: 204 })
-  return new Response(JSON.stringify({ user, csrf: 'token' }))
+  const records = { cars: [], reminders: [], alerts: [] }
+  return new Response(JSON.stringify({ user, csrf: 'token', ...records }))
 }
 
 beforeEach(async () => {

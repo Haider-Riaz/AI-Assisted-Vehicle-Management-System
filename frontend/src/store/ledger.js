@@ -1,3 +1,37 @@
+import { days_between, today } from '../lib/dates.js'
+import { full_date, number, plural } from '../lib/format.js'
+
 export const find = (items, id) => items.find((item) => item.id === id)
 
 export const car_name = (car) => (car ? `${car.make} ${car.model}` : '')
+
+// reminders
+export function reminder_state(reminder, car) {
+  const days = reminder.date ? days_between(today, reminder.date) : null
+  const km = reminder.mileage && car ? reminder.mileage - car.mileage : null
+  const late = (days !== null && days < 0) || (km !== null && km < 0)
+  const soon =
+    !late && ((days !== null && days <= reminder.lead_days) || (km !== null && km <= 500))
+  const parts = []
+  if (days !== null)
+    parts.push(
+      days < 0
+        ? `${plural(-days, 'day')} overdue`
+        : days === 0
+          ? 'due today'
+          : `in ${plural(days, 'day')}`,
+    )
+  if (km !== null) parts.push(km < 0 ? `${number(-km)} km overdue` : `${number(km)} km left`)
+  return { days, km, late, soon, note: parts.join(', or ') }
+}
+
+export const open_reminders = (data) =>
+  data.reminders
+    .filter((item) => !item.done_on && !find(data.cars, item.car)?.archived)
+    .map((item) => ({ ...item, ...reminder_state(item, find(data.cars, item.car)) }))
+    .sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))
+
+export const due_text = (reminder) =>
+  [reminder.date && full_date(reminder.date), reminder.mileage && `${number(reminder.mileage)} km`]
+    .filter(Boolean)
+    .join(' or ')

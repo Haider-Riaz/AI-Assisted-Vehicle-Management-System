@@ -1,10 +1,13 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import RemindersPage from '../src/pages/personal/RemindersPage.jsx'
 import VehiclesPage from '../src/pages/personal/VehiclesPage.jsx'
+import AlertBell from '../src/components/AlertBell.jsx'
 import StoreProvider from '../src/store/Store.jsx'
 import { ApiError, api } from '../src/lib/api.js'
 import { add_days, today } from '../src/lib/dates.js'
+import { reminder_state } from '../src/store/ledger.js'
 import { amount_error, past_date_error } from '../src/lib/validate.js'
 
 vi.mock('../src/lib/api.js', async (original) => ({ ...(await original()), api: vi.fn() }))
@@ -22,11 +25,12 @@ vi.stubGlobal(
 )
 
 const car = { id: 'c1', make: 'Honda', model: 'Civic', plate: 'LEA 1', year: 2019, mileage: 82000 }
+const reminder = { id: 'r1', car: 'c1', title: 'Oil change', type: 'Service', lead_days: 14 }
 let records
 let answer
 
 beforeEach(() => {
-  records = { cars: [{ ...car, archived: false }] }
+  records = { cars: [{ ...car, archived: false }], reminders: [], alerts: [] }
   answer = () => ({})
   api.mockImplementation(async (method, path, body) =>
     path === 'personal/records/' ? records : answer(method, path, body),
@@ -100,6 +104,34 @@ test('T-WEB-34 archiving a car can be undone', async () => {
   expect(changes().map((call) => call[2])).toEqual([{ archived: true }, { archived: false }])
 })
 
+// reminders
+test('T-WEB-25 a snooze can be undone', async () => {
+  const due = add_days(today, 3)
+  records.reminders = [{ ...reminder, date: due, mileage: null }]
+  answer = () => ({ ...reminder, date: add_days(due, 7) })
+  open(<RemindersPage />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Snooze a week' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Undo' }))
+  await screen.findByText('Undone')
+  expect(changes().map(([, path]) => path)).toEqual([
+    'personal/reminders/r1/snooze/',
+    'personal/reminders/r1/undo/',
+  ])
+})
+
+test.each([
+  [-1, null, { late: true, soon: false }],
+  [0, null, { late: false, soon: true }],
+  [14, null, { late: false, soon: true }],
+  [15, null, { late: false, soon: false }],
+  [null, 81999, { late: true }],
+  [null, 82500, { late: false, soon: true }],
+  [null, 82501, { late: false, soon: false }],
+])('T-WEB-26 reminder state at %s days, %s km', (days, mileage, state) => {
+  const date = days === null ? null : add_days(today, days)
+  expect(reminder_state({ ...reminder, date, mileage }, car)).toMatchObject(state)
+})
+
 // input rules
 test.each([
   ['', false],
@@ -118,4 +150,26 @@ test.each([
 test('T-WEB-28 dates may be today but not tomorrow', () => {
   expect(past_date_error(today, today)).toBeUndefined()
   expect(past_date_error(add_days(today, 1), today)).toBeTruthy()
+})
+
+// alerts
+test('T-WEB-31 the bell counts alerts, explains a failed email and clears them', async () => {
+  records.alerts = [
+    {
+      id: 'a1',
+      title: 'Oil change',
+      car: 'Honda Civic',
+      stage: 'late',
+      text: '3 days overdue',
+      email_state: 'retrying',
+    },
+  ]
+  open(<AlertBell />)
+  fireEvent.click(await screen.findByRole('button', { name: '1 new alert' }))
+  expect(screen.getByText('3 days overdue')).toBeTruthy()
+  expect(screen.getByText(/We will try again/)).toBeTruthy()
+  records.alerts = []
+  press('Clear alerts')
+  expect(await screen.findByRole('button', { name: 'No new alerts' })).toBeTruthy()
+  expect(changes()[0][1]).toBe('personal/alerts/seen/')
 })

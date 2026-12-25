@@ -17,7 +17,7 @@ import { today } from '../../lib/dates.js'
 import { number } from '../../lib/format.js'
 import { useServerForm } from '../../lib/useServerForm.js'
 import { required, to_number, whole_error } from '../../lib/validate.js'
-import { car_name, find } from '../../store/ledger.js'
+import { car_name, find, open_reminders } from '../../store/ledger.js'
 import { useStore } from '../../store/Store.jsx'
 
 const this_year = Number(today.slice(0, 4))
@@ -113,6 +113,7 @@ export default function VehiclesPage() {
   }, [params])
 
   const car = find(data.cars, selected) ?? data.cars[0]
+  const next = open_reminders(data).find((item) => item.car === car?.id)
 
   function archive() {
     const path = `vehicles/${car.id}/`
@@ -182,6 +183,7 @@ export default function VehiclesPage() {
                     ['Year', car.year],
                     ['Fuel', car.fuel],
                     ['Ownership', car.ownership],
+                    ['Next due', next && `${next.title}, ${next.note}`],
                   ]}
                 />
               </Panel>
