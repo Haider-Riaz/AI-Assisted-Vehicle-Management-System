@@ -1,32 +1,55 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, expect, test, vi } from 'vitest'
-import App from '../src/App.jsx'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-const open = () =>
-  render(
-    <MemoryRouter>
-      <App />
-    </MemoryRouter>,
-  )
+const owner = {
+  id: 1,
+  name: 'Sample Owner',
+  email: 'owner@example.com',
+  role: 'personal',
+  roles: ['personal'],
+}
 
+let user
+let App
+
+// a small stand-in for the server
+async function answer(path) {
+  if (path.endsWith('logout/')) user = null
+  if (path.endsWith('logout/')) return new Response(null, { status: 204 })
+  return new Response(JSON.stringify({ user, csrf: 'token' }))
+}
+
+beforeEach(async () => {
+  vi.resetModules()
+  vi.stubGlobal('fetch', vi.fn(answer))
+  App = (await import('../src/App.jsx')).default
+})
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
 })
 
-test('T-WEB-70 the first page says that the server is running', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }))
-  open()
-  expect(screen.getByText('Checking the server…')).toBeTruthy()
-  expect(await screen.findByText('The server and database are running.')).toBeTruthy()
-})
+const open = (path) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
 
-test.each([
-  ['an error', () => Promise.resolve({ ok: false })],
-  ['no connection', () => Promise.reject(new TypeError('Failed to fetch'))],
-])('T-WEB-71 the first page explains %s', async (name, answer) => {
-  vi.stubGlobal('fetch', vi.fn(answer))
-  open()
-  expect(await screen.findByText(/does not answer/)).toBeTruthy()
+test.each(['/', '/personal', '/dealer', '/unknown'])(
+  'T-WEB-70 a visitor who opens %s has to sign in',
+  async (path) => {
+    user = null
+    open(path)
+    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeTruthy()
+  },
+)
+
+test('T-WEB-71 a signed-in user opens their own profile and signs out', async () => {
+  user = owner
+  open('/dealer')
+  expect(await screen.findByText('Sample Owner')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+  expect(await screen.findByRole('button', { name: 'Sign in' })).toBeTruthy()
 })
