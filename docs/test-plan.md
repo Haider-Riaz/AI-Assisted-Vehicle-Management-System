@@ -224,3 +224,8 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-WEB-39 | Add car to stock | Correct details | Purchase price "2,150,000" | Sent as 2150000, message shown | Normal use | Valid |
 | T-WEB-78 | Add car to stock | Repeated chassis | "nhp10-1" in small letters | Stopped at the field | UC3 error 1 | Invalid |
 | T-WEB-79 | Inventory list | Sold and unsold cars | Status filter | Sold cars only when asked for | Filter | Valid |
+| T-WEB-41 | Import costs | Typing | JPY 1,550,000 at 1.95 and freight | PKR 3,382,500 shown and saved in parts | Live calculation | Valid |
+| T-WEB-42 | Import costs | Named source left empty | Save | Error shown, nothing sent | Missing input | Invalid |
+| T-WEB-80 | Import costs | Estimate before buying | PKR 3,000,000, duty 500,000, sold for 3,250,000 | Landed cost 3,500,000, loss 0.25m, no save button | Live calculation | Valid |
+| T-WEB-81 | Import costs | Local car | Its address opened | Explained, no form | UC4 error 2 | Invalid |
+| T-WEB-82 | Inventory | Imported car | Car opened | Button to its import costs | Link between pages | Valid |
