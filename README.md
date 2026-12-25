@@ -56,7 +56,7 @@ Set `BREVO_API_KEY` and `EMAIL_FROM` in `backend/.env`, then test it with `venv\
 
 ## Daily job
 
-`venv\Scripts\python manage.py daily_jobs` emails due reminders, tries failed emails again and removes old sign-in records. Schedule it once an hour on the server. It never sends the same reminder twice.
+`venv\Scripts\python manage.py daily_jobs` emails due reminders, tries failed emails again and removes old files and sign-in records. Schedule it once an hour on the server. It never sends the same reminder twice.
 
 ## Finished app
 
