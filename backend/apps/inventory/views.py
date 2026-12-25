@@ -20,7 +20,7 @@ class InventoryViewSet(DealerViewSet):
     serializer_class = StockCarSerializer
 
     def get_queryset(self):
-        return super().get_queryset().prefetch_related("charges", "photos__file")
+        return super().get_queryset().prefetch_related("charges", "photos__file", "bills")
 
     def reply(self, car, status=200):
         """Return the car as it is now."""

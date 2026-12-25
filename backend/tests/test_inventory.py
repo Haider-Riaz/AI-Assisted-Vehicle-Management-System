@@ -105,11 +105,15 @@ def test_photos(dealer, stock):
     assert not dealer.records()["stock"][0]["photos"]
 
 
-def test_delete(dealer, stock):
+def test_delete_only_without_history(dealer, stock):
     """T-INV-07"""
     file = dealer.upload(photo(), "front.jpg").json()["id"]
     dealer.call("post", f"dealer/inventory/{stock['id']}/photos/", {"file": file})
+    bill = dealer.add("expenses", car=stock["id"])
     path = f"dealer/inventory/{stock['id']}/"
+    assert dealer.call("delete", path).status_code == 400
+    assert StoredFile.objects.exists()
+    dealer.call("delete", f"dealer/expenses/{bill['id']}/")
     assert dealer.call("delete", path).status_code == 204
     assert not StoredFile.objects.exists()
 
