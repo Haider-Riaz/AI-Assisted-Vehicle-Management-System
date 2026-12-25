@@ -11,3 +11,4 @@
 - installable app with an offline page
 - profile page with name, email and password change
 - personal owner and dealership profiles on one account
+- vehicles of personal owners
