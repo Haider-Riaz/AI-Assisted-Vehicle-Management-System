@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.vehicles",
     "apps.documents",
+    "apps.inventory",
     "apps.reminders",
 ]
 
@@ -212,6 +213,16 @@ FUEL_TYPES = ["Petrol", "Diesel", "Hybrid", "Electric", "CNG"]
 OWNERSHIP_TYPES = ["Owned", "Financed", "Leased"]
 REMINDER_TYPES = ["Service", "Document"]
 DOCUMENT_TYPES = ["Registration", "Insurance", "Token tax", "Fitness", "Licence", "Other"]
+IMPORT_CHARGES = {
+    "freight": "Freight",
+    "insurance": "Insurance",
+    "duty": "Customs duty",
+    "taxes": "Taxes",
+    "port": "Port and clearance",
+    "transport": "Transport",
+    "other": "Other costs",
+}
+CURRENCIES = ["JPY", "USD", "GBP", "AED", "PKR"]
 
 # region
 LANGUAGE_CODE = "en-gb"
