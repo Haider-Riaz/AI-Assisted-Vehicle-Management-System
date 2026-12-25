@@ -12,7 +12,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "email", "name", "showroom", "role", "roles", "joined_at"]
+        fields = ["id", "email", "new_email", "name", "showroom", "role", "roles", "joined_at"]
         read_only_fields = fields
 
 
@@ -62,3 +62,35 @@ def check_password(password, user):
         validate_password(password, user)
     except ValidationError as error:
         raise serializers.ValidationError({"password": error.messages}) from error
+
+
+class ProfileSerializer(serializers.ModelSerializer):
+    """Details a user may edit without a link."""
+
+    class Meta:
+        model = User
+        fields = ["name", "showroom"]
+
+    def validate_showroom(self, value):
+        """Keep a showroom name on dealership profiles."""
+        if "dealer" in self.instance.roles and not value:
+            raise serializers.ValidationError("Enter your showroom name")
+        return value
+
+
+class RoleSerializer(serializers.Serializer):
+    """One of the two profiles."""
+
+    role = serializers.ChoiceField(choices=list(roles))
+
+
+class NewRoleSerializer(RoleSerializer):
+    """A second profile for an existing account."""
+
+    showroom = serializers.CharField(max_length=120, allow_blank=True, default="")
+
+    def validate(self, values):
+        """Ask dealers for a showroom."""
+        if values["role"] == "dealer" and not values["showroom"]:
+            raise serializers.ValidationError({"showroom": "Enter your showroom name"})
+        return values
