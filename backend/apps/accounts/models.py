@@ -45,6 +45,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     name = models.CharField(max_length=120)
     showroom = models.CharField(max_length=120, blank=True)
     last_role = models.CharField(max_length=10, blank=True)
+    new_email = models.EmailField(max_length=254, blank=True)
     is_verified = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)

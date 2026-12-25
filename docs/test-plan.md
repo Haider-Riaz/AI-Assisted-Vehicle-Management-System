@@ -1,6 +1,6 @@
 # Test plan
 
-Each ID matches the name or description of an automated test. `T-ACC`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
+Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
 
 ## Accounts (FR1)
 
@@ -23,6 +23,27 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-SEC` a
 | T-ACC-15 | Password reset | Unknown email | Unregistered address | Same reply, no email | Accounts cannot be discovered | Invalid |
 | T-ACC-16 | Send link again | Confirmed and waiting accounts | One of each | Only the waiting account is emailed | State check | Valid |
 | T-ACC-17 | Email | Component failure | Mail server refuses connection | Sign-up still answers | Deliberate failure | Invalid |
+
+## Profile page (FR1, NFR1)
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-PRO-01 | Second profile | Owner adds dealership | Showroom name | Both profiles held, can switch both ways | One email for both profiles | Valid |
+| T-PRO-02 | Second profile | Next login | Login after adding | Last used profile opens | State is remembered | Valid |
+| T-PRO-03 | Switch profile | Profile not held | Role dealer | Error 403, nothing changes | Access control | Invalid |
+| T-PRO-04 | Second profile | Missing, blank, 121-character showroom, profile already held, unknown role | Six requests | Error 400, nothing changes | One case per partition | Invalid |
+| T-PRO-05 | Edit details | New name | "New Name" | Saved | Normal use | Valid |
+| T-PRO-06 | Edit details | Protected fields | email, is_staff, last_role | Ignored | Raising own rights | Invalid |
+| T-PRO-07 | Edit details | Empty and 121-character name, dealer without showroom | Three requests | Error 400 | Boundaries and missing input | Invalid |
+| T-PRO-08 | Change email | Free address | New email, password, link | Email moves, other browsers signed out, old address told, link dead | Full path | Valid |
+| T-PRO-09 | Change email | Link opened by a stranger | Link with wrong password | Refused | Mistyped address cannot take the account | Invalid |
+| T-PRO-10 | Change email | Address of another account | Registered email in capitals | Same reply, no link sent | Accounts cannot be discovered | Invalid |
+| T-PRO-11 | Change email | Same, malformed, wrong and empty password | Four requests | Error on the field, no email | One case per partition | Invalid |
+| T-PRO-12 | Change email | Address registered while waiting | Valid link | Refused, email unchanged | State change | Invalid |
+| T-PRO-13 | Change email | Address of an unconfirmed sign-up | Valid link | Email moves | Nobody can hold an address without proof | Valid |
+| T-PRO-14 | Change email | Newer request, newer password | Old links | Refused | Old links are cancelled | Invalid |
+| T-PRO-15 | Change email | Boundary of 5 failures | Wrong passwords | Locked at the fifth | Password guessing | Invalid |
+| T-PRO-16 | Profile page | Not signed in | Three requests | Error 401 | Access control | Invalid |
 
 ## Security and privacy (NFR1, NFR2)
 
@@ -87,3 +108,7 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-SEC` a
 | T-WEB-72 | Light and dark mode | Switch | Theme button | Colours change, choice is remembered | Preference | Valid |
 | T-WEB-73 | Menu on phones | Open and close | Menu button, Escape | Opens and closes | NFR7 | Valid |
 | T-WEB-74 | Sign out | No connection | Sign out | The reason is shown, still signed in | Deliberate failure | Invalid |
+| T-WEB-63 | Profile | New name | "New Name" | Saved | Normal use | Valid |
+| T-WEB-75 | Change email | No password, then a password | New address | Stopped, then a link is sent | Required field | Invalid and valid |
+| T-WEB-76 | Second profile | No showroom, then a showroom | Add a dealership profile | Stopped, then added | Required field | Invalid and valid |
+| T-WEB-77 | Second profile | Account with both | Switch | The other profile opens | Normal use | Valid |

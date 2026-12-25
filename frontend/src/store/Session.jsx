@@ -48,10 +48,16 @@ export default function SessionProvider({ children }) {
     set_user(null)
   }
 
+  async function switch_role(role) {
+    set_user((await post('auth/switch/', { role })).user)
+  }
+
   if (user === undefined) {
     if (!failure) return null
     return <Failure message={failure} on_retry={check} />
   }
 
-  return <SessionContext value={{ user, set_user, sign_out }}>{children}</SessionContext>
+  return (
+    <SessionContext value={{ user, set_user, sign_out, switch_role }}>{children}</SessionContext>
+  )
 }
