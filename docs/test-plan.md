@@ -1,6 +1,6 @@
 # Test plan
 
-Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-REM`, `T-ALR`, `T-DOC`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
+Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-REM`, `T-ALR`, `T-DOC`, `T-IMP`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
 
 ## Accounts (FR1)
 
@@ -138,6 +138,16 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-DOC-11 | Files | Already used | Same file twice | Refused for a second record | State check | Invalid |
 | T-DOC-12 | Clean-up | Used, recent and unused files | Three files | Only the old unused file is removed | Maintenance job | Valid |
 
+## Import costs (FR8, UC4)
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-IMP-01 | Exchange | Normal, exact half, below half, two decimals | Four prices and rates | Rounded to whole rupees, halves up | Documented formula | Valid |
+| T-IMP-08 | Formula | All parts | JPY 1,550,000 at 1.95, freight, duty, taxes and an empty charge | 6,212,500.50, the empty charge is not saved | Sum of components | Valid |
+| T-IMP-09 | Exchange | Price already in PKR | PKR 2,500,000 with rate 9 | Rate 1, price unchanged | No conversion | Valid |
+| T-IMP-10 | Purchase price | At and above the limit | PKR 1,000,000,000 and 1,000,000,001 | Accepted, refused | Boundary values | Valid and invalid |
+| T-IMP-11 | Date of the rates | Today, tomorrow | Two dates | Accepted, refused | Boundary values | Valid and invalid |
+
 ## Pages (NFR1)
 
 | ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
@@ -189,3 +199,5 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-WEB-30 | File field | Repeated input | Same file twice | Uploaded once | Retry after an error | Valid |
 | T-WEB-35 | Add document | Empty form | Save | File and name are asked for | Required field | Invalid |
 | T-WEB-36 | Document list | Expired and valid | Two documents | Expired one first, with its days | Order | Valid |
+| T-WEB-37 | Landed cost | Parts in any order | Three costs | Listed in a fixed order, sum equals the landed cost | Sum of components | Valid |
+| T-WEB-38 | Cost chart | Profit, loss | Asking price above and below the cost | Landed cost with the expected profit or loss | Both results | Valid |

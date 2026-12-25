@@ -1,5 +1,9 @@
+import { cost_labels } from '../data/options.js'
 import { days_between, today } from '../lib/dates.js'
 import { full_date, number, plural } from '../lib/format.js'
+
+export const total = (items, pick = (item) => item.amount) =>
+  items.reduce((sum, item) => sum + pick(item), 0)
 
 export const find = (items, id) => items.find((item) => item.id === id)
 
@@ -33,6 +37,16 @@ export const open_reminders = (data) =>
     .filter((item) => !item.done_on && !find(data.cars, item.car)?.archived)
     .map((item) => ({ ...item, ...reminder_state(item, find(data.cars, item.car)) }))
     .sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))
+
+// stock, with the figures of the server
+export const stock_view = (item) => ({
+  ...item,
+  name: `${item.make} ${item.model} ${item.year}`,
+  parts: Object.entries(cost_labels)
+    .filter(([key]) => item.costs[key])
+    .map(([key, label]) => ({ key, label, amount: item.costs[key] })),
+  days: days_between(item.acquired, today),
+})
 
 export const due_text = (reminder) =>
   [reminder.date && full_date(reminder.date), reminder.mileage && `${number(reminder.mileage)} km`]
