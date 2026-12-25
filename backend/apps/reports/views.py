@@ -1,5 +1,9 @@
-"""Everything a dashboard needs in one reply."""
+"""Everything a dashboard needs in one reply, and the monthly PDF."""
 
+import datetime
+
+from django.http import HttpResponse
+from django.utils import timezone
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -12,7 +16,11 @@ from apps.reminders.alerts import open_alerts
 from apps.reminders.serializers import AlertSerializer
 from apps.reminders.views import ReminderViewSet
 from apps.sales.views import CustomerViewSet, SaleViewSet
+from apps.shared.fields import money
 from apps.vehicles.views import VehicleViewSet
+
+from .dealer import empty_month, money_position, monthly_report
+from .pdf import month_pdf
 
 
 class RecordsView(APIView):
@@ -61,7 +69,7 @@ class PersonalRecordsView(RecordsView):
 
 
 class DealerRecordsView(RecordsView):
-    """Returns the records of a dealership."""
+    """Returns the records and figures of a dealership."""
 
     permission_classes = [IsDealer]
     parts = {
@@ -72,4 +80,39 @@ class DealerRecordsView(RecordsView):
     }
 
     def get(self, request):
-        return Response(self.send(self.read()))
+        records = self.read()
+        months = monthly_report(records["sales"], records["bills"])
+        position = money_position(records["stock"], records["sales"], records["bills"])
+        return Response(
+            {
+                **self.send(records),
+                "months": {
+                    month: {name: money(value) for name, value in row.items()}
+                    for month, row in months.items()
+                },
+                "position": {name: money(value) for name, value in position.items()},
+            }
+        )
+
+
+class DealerPdfView(DealerRecordsView):
+    """Sends the report of one month as a PDF."""
+
+    def get(self, request, year, month):
+        if not (1950 <= year <= 2100 and 1 <= month <= 12):
+            return Response({"detail": "Not found"}, status=404)
+        records = self.read()
+        sales, bills = records["sales"], records["bills"]
+        first = datetime.date(year, month, 1)
+        key = f"{first:%Y-%m}"
+        content = month_pdf(
+            request.user.showroom,
+            first,
+            timezone.localdate(),
+            monthly_report(sales, bills).get(key, empty_month()),
+            money_position(records["stock"], sales, bills),
+            [sale for sale in sales if f"{sale.date:%Y-%m}" == key],
+        )
+        reply = HttpResponse(content, content_type="application/pdf")
+        reply["Content-Disposition"] = f'attachment; filename="report-{key}.pdf"'
+        return reply
