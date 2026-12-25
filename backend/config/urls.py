@@ -12,6 +12,7 @@ urlpatterns = [
     path(settings.ADMIN_PATH, admin.site.urls),
     path("api/auth/", include("apps.accounts.urls")),
     path("api/personal/", include("config.personal_urls")),
+    path("api/dealer/", include("config.dealer_urls")),
     path("api/files/", UploadView.as_view()),
     path("api/files/<uuid:pk>/", FileView.as_view()),
     path("api/health/", views.health),

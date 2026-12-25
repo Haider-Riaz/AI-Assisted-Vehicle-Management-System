@@ -48,6 +48,8 @@ export const stock_view = (item) => ({
   days: days_between(item.acquired, today),
 })
 
+export const all_stock = (data) => data.stock.map(stock_view)
+
 export const due_text = (reminder) =>
   [reminder.date && full_date(reminder.date), reminder.mileage && `${number(reminder.mileage)} km`]
     .filter(Boolean)

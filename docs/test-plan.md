@@ -1,6 +1,6 @@
 # Test plan
 
-Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-REM`, `T-ALR`, `T-DOC`, `T-IMP`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
+Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-REM`, `T-ALR`, `T-DOC`, `T-INV`, `T-IMP`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
 
 ## Accounts (FR1)
 
@@ -138,11 +138,30 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-DOC-11 | Files | Already used | Same file twice | Refused for a second record | State check | Invalid |
 | T-DOC-12 | Clean-up | Used, recent and unused files | Three files | Only the old unused file is removed | Maintenance job | Valid |
 
+## Inventory (FR6, UC3)
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-INV-01 | Records | New dealership | First sign-in | No records | Empty start | Valid |
+| T-INV-02 | Stock number | Add, edit, delete, add | Three cars | S-001, S-002, then S-003 | Numbers are never used twice | Valid |
+| T-INV-03 | Add car | Missing, malformed, outside each boundary | 14 requests, such as year 1949, price 0, future date | Error on the field, nothing saved | UC3 error 2 | Invalid |
+| T-INV-04 | Add car | Missing origin | No origin | Error on the field | UC3 error 2 | Invalid |
+| T-INV-05 | Chassis | Repeated chassis | Same number in small letters, then another dealership | Refused, then accepted | UC3 error 1 | Valid and invalid |
+| T-INV-06 | Photos | Photo, same photo again, PDF | Three files | Only the first is attached | UC3 error 3 | Valid and invalid |
+| T-INV-07 | Delete car | Car with a photo | One car | Deleted with its photo | State check | Valid |
+| T-INV-08 | Stock | Another dealership, a personal owner | Read, edit, delete, import costs, photos | Error 404 and 403, nothing changed | Access control | Invalid |
+
 ## Import costs (FR8, UC4)
 
 | ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
 | --- | --- | --- | --- | --- | --- | --- |
 | T-IMP-01 | Exchange | Normal, exact half, below half, two decimals | Four prices and rates | Rounded to whole rupees, halves up | Documented formula | Valid |
+| T-IMP-02 | Landed cost | All parts | JPY 1,550,000 at 1.95 and three charges | 6,212,500.50 with each part shown | Sum of components | Valid |
+| T-IMP-03 | Landed cost | Calculated again | New costs | Old costs replaced | State change | Valid |
+| T-IMP-04 | Landed cost | Zero, negative, too large, unknown currency or charge, missing source or date | 11 requests | Error on the field, nothing saved | UC4 error 1 | Invalid |
+| T-IMP-05 | Landed cost | Local car | Correct costs | Refused | UC4 error 2 | Invalid |
+| T-IMP-06 | Rate source | Entered by hand | No date | Saved | Source is always recorded | Valid |
+| T-IMP-07 | Origin | Imported to local | Edit | Import charges removed | State change | Valid |
 | T-IMP-08 | Formula | All parts | JPY 1,550,000 at 1.95, freight, duty, taxes and an empty charge | 6,212,500.50, the empty charge is not saved | Sum of components | Valid |
 | T-IMP-09 | Exchange | Price already in PKR | PKR 2,500,000 with rate 9 | Rate 1, price unchanged | No conversion | Valid |
 | T-IMP-10 | Purchase price | At and above the limit | PKR 1,000,000,000 and 1,000,000,001 | Accepted, refused | Boundary values | Valid and invalid |
@@ -201,3 +220,7 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-WEB-36 | Document list | Expired and valid | Two documents | Expired one first, with its days | Order | Valid |
 | T-WEB-37 | Landed cost | Parts in any order | Three costs | Listed in a fixed order, sum equals the landed cost | Sum of components | Valid |
 | T-WEB-38 | Cost chart | Profit, loss | Asking price above and below the cost | Landed cost with the expected profit or loss | Both results | Valid |
+| T-WEB-40 | Inventory | No cars | "Add car" on the empty page | Form opens | Empty start | Valid |
+| T-WEB-39 | Add car to stock | Correct details | Purchase price "2,150,000" | Sent as 2150000, message shown | Normal use | Valid |
+| T-WEB-78 | Add car to stock | Repeated chassis | "nhp10-1" in small letters | Stopped at the field | UC3 error 1 | Invalid |
+| T-WEB-79 | Inventory list | Sold and unsold cars | Status filter | Sold cars only when asked for | Filter | Valid |
