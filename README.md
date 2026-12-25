@@ -1,2 +1,85 @@
-# Dealership Vehicle  Management System
+# apexfleet.ai
 
+AI-assisted vehicle management for car owners and dealerships. Developed by Apex Forge for M35376.
+
+## Team
+
+| Member | Part |
+| --- | --- |
+| Muhammad Haider Riaz (leader) | Setup, accounts, security, shared design, documentation |
+| Muhammad Rafey Waseem | Profile, vehicles, reminders |
+| Muhammad Farzam Haider | Documents, landed cost, inventory |
+| Mahnoor Fatima | Import costs, expenses, personal dashboard |
+| Shahzeen Shaukat | Sales, reports, dealership dashboard |
+| Jannat Iqbal | Assistant, rate lookup, backups, browser tests |
+
+## Built with
+
+- front end: React, Vite, Tailwind CSS
+- back end: Python 3.12, Django
+- database: PostgreSQL
+
+## First setup (Windows)
+
+```
+cd backend
+py -3.12 -m venv venv
+venv\Scripts\python -m pip install -r requirements-dev.txt
+venv\Scripts\python setup_local.py
+cd ..\frontend
+npm install
+```
+
+`setup_local.py` asks for your own PostgreSQL password once. It creates the database and a private `.env` file. Never commit `.env`.
+
+## Run
+
+Use two terminals.
+
+```
+cd backend
+venv\Scripts\python manage.py runserver
+```
+
+```
+cd frontend
+npm run dev
+```
+
+Open http://localhost:5173.
+
+After getting new changes, run `venv\Scripts\python -m pip install -r requirements-dev.txt` and `venv\Scripts\python manage.py migrate`.
+
+## Finished app
+
+```
+cd frontend
+npm run build
+cd ..\backend
+venv\Scripts\python serve.py
+```
+
+This runs everything on http://localhost:8000. Stop `runserver` first, because it uses the same port.
+
+## Tests
+
+```
+cd backend
+venv\Scripts\python -m pytest --cov
+cd ..\frontend
+npm test
+```
+
+The test plan is in `docs/test-plan.md`. GitHub runs the same tests on every push.
+
+## Folders
+
+```
+frontend/   react app
+backend/    django api
+docs/       documentation and test plan
+```
+
+## How it was built
+
+The team specified and designed the system in coursework 1. We first built the app together in a private repository on one shared laptop, and then added it here part by part. The code was written with the help of Claude, an AI assistant by Anthropic. The team directed, ran and checked it.
