@@ -15,3 +15,4 @@
 - reminders by date and mileage, alerts and reminder emails
 - private documents with checked uploads and renewal reminders
 - landed cost of imported cars
+- dealership inventory with stock numbers and photos
