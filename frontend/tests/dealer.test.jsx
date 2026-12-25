@@ -3,9 +3,11 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import BillsPage from '../src/pages/dealer/BillsPage.jsx'
 import ImportCostsPage from '../src/pages/dealer/ImportCostsPage.jsx'
+import CustomersPage from '../src/pages/dealer/CustomersPage.jsx'
 import InventoryPage from '../src/pages/dealer/InventoryPage.jsx'
+import SalesPage from '../src/pages/dealer/SalesPage.jsx'
 import StoreProvider from '../src/store/Store.jsx'
-import { api } from '../src/lib/api.js'
+import { ApiError, api } from '../src/lib/api.js'
 import { today } from '../src/lib/dates.js'
 
 vi.mock('../src/lib/api.js', async (original) => ({
@@ -38,11 +40,12 @@ const car = {
   rate_date: null,
   photos: [],
 }
+const customer = { id: 'p1', name: 'A. Khan', phone: '0300 1234567', email: '', city: '' }
 let records
 let answer
 
 beforeEach(() => {
-  records = { stock: [car], bills: [] }
+  records = { stock: [car], customers: [customer], sales: [], bills: [] }
   answer = () => ({})
   api.mockImplementation(async (method, path, body) =>
     path === 'dealer/records/' ? records : answer(method, path, body),
@@ -204,5 +207,75 @@ test('T-WEB-85 a car with showroom expenses cannot be deleted', async () => {
   open(<InventoryPage />, '/dealer/inventory')
   fireEvent.click(await screen.findByRole('button', { name: 'Toyota Aqua 2020' }))
   expect(screen.getByText('PKR 0.02m')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
+})
+
+test('T-WEB-43 a deposit above the price is stopped', async () => {
+  open(<SalesPage />, '/?new=1&car=k1')
+  await screen.findByLabelText('Paid now, PKR')
+  type('Customer', 'p1')
+  type('Paid now, PKR', '4600001')
+  press('Save sale')
+  expect(screen.getByText('The deposit cannot be more than the price')).toBeTruthy()
+  expect(changes()).toEqual([])
+})
+
+test('T-WEB-44 a new customer travels with the sale, and errors reach the field', async () => {
+  answer = () => {
+    throw new ApiError('Check the marked fields', { fields: { phone: 'Enter a phone number' } })
+  }
+  open(<SalesPage />, '/?new=1&car=k1')
+  await screen.findByLabelText('Customer')
+  type('Customer', 'new')
+  type('Name', 'S. Malik')
+  type('Phone', '0300 7654321')
+  press('Save sale')
+  expect(await screen.findByText('Enter a phone number')).toBeTruthy()
+  expect(changes()[0][2]).toMatchObject({
+    car: 'k1',
+    price: 4600000,
+    deposit: 0,
+    new_customer: { name: 'S. Malik', phone: '0300 7654321' },
+  })
+})
+
+const sale = {
+  id: 'a1',
+  code: 'A-001',
+  car: 'k1',
+  customer: 'p1',
+  price: 4600000,
+  date: '2026-02-10',
+  payments: [{ id: 'q1', date: '2026-02-10', amount: 1000000, method: 'Cash' }],
+  paid: 1000000,
+  balance: 3600000,
+  cost: 4000000,
+  linked: 0,
+  profit: 600000,
+}
+
+test('T-WEB-89 a payment above the balance is stopped, the balance is accepted', async () => {
+  records.sales = [sale]
+  open(<SalesPage />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Toyota Aqua 2020' }))
+  type('Amount in PKR', '3600001')
+  press('Save payment')
+  expect(screen.getByText('Only PKR 3,600,000 is left to pay')).toBeTruthy()
+  expect(changes()).toEqual([])
+  press('Full balance')
+  press('Save payment')
+  expect(await screen.findByText('Payment of PKR 3,600,000 saved')).toBeTruthy()
+  expect(changes()[0].slice(0, 2)).toEqual(['POST', 'dealer/sales/a1/payments/'])
+  expect(changes()[0][2]).toMatchObject({ amount: 3600000, date: today })
+})
+
+test('T-WEB-90 the customer who owes money comes first and cannot be deleted', async () => {
+  records.customers = [{ ...customer, id: 'p2', name: 'A. Ahmed' }, customer]
+  records.sales = [sale]
+  open(<CustomersPage />)
+  expect(await screen.findByRole('heading', { name: 'A. Khan' })).toBeTruthy()
+  expect(screen.getByText('Owes PKR 3.60m')).toBeTruthy()
+  press('Edit')
+  expect(screen.getByRole('button', { name: 'Save customer' })).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
 })

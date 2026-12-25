@@ -262,6 +262,9 @@ function CarDetails({ id, on_edit, on_close }) {
         />
         <Notice>{form.failure?.message}</Notice>
         <div className="flex flex-wrap gap-3">
+          {!sold && car.status !== 'In transit' && (
+            <Button onClick={() => navigate(`/dealer/sales?new=1&car=${id}`)}>Record sale</Button>
+          )}
           {car.imported && (
             <Button variant="outline" onClick={() => navigate(`/dealer/import-costs?car=${id}`)}>
               Import costs

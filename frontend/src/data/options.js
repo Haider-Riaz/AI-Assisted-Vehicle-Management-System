@@ -18,6 +18,7 @@ export const document_types = [
   'Other',
 ]
 export const currencies = ['JPY', 'USD', 'GBP', 'AED', 'PKR']
+export const payment_methods = ['Bank transfer', 'Pay order', 'Cash', 'Cheque']
 export const stock_statuses = ['In transit', 'In stock', 'Reserved']
 
 export const cost_labels = {

@@ -11,6 +11,7 @@ from apps.inventory.views import InventoryViewSet
 from apps.reminders.alerts import open_alerts
 from apps.reminders.serializers import AlertSerializer
 from apps.reminders.views import ReminderViewSet
+from apps.sales.views import CustomerViewSet, SaleViewSet
 from apps.vehicles.views import VehicleViewSet
 
 
@@ -63,7 +64,12 @@ class DealerRecordsView(RecordsView):
     """Returns the records of a dealership."""
 
     permission_classes = [IsDealer]
-    parts = {"stock": InventoryViewSet, "bills": BillViewSet}
+    parts = {
+        "stock": InventoryViewSet,
+        "customers": CustomerViewSet,
+        "sales": SaleViewSet,
+        "bills": BillViewSet,
+    }
 
     def get(self, request):
         return Response(self.send(self.read()))

@@ -28,7 +28,18 @@ let App
 async function answer(path) {
   if (path.endsWith('logout/')) user = null
   if (path.endsWith('logout/')) return new Response(null, { status: 204 })
-  const kinds = ['cars', 'expenses', 'reminders', 'documents', 'totals', 'alerts', 'stock', 'bills']
+  const kinds = [
+    'cars',
+    'expenses',
+    'reminders',
+    'documents',
+    'totals',
+    'alerts',
+    'stock',
+    'customers',
+    'sales',
+    'bills',
+  ]
   const records = Object.fromEntries(kinds.map((kind) => [kind, []]))
   return new Response(JSON.stringify({ user, csrf: 'token', ...records }))
 }
