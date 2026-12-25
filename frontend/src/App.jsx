@@ -4,6 +4,7 @@ import Guard from './components/Guard.jsx'
 import AuthLayout from './pages/AuthLayout.jsx'
 import ForgotPage from './pages/ForgotPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
 import ResetPage from './pages/ResetPage.jsx'
 import SignupPage from './pages/SignupPage.jsx'
 import StartPage from './pages/StartPage.jsx'
@@ -19,14 +20,17 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/verify" element={<VerifyPage />} />
+          <Route path="/email" element={<VerifyPage kind="email" />} />
           <Route path="/forgot" element={<ForgotPage />} />
           <Route path="/reset" element={<ResetPage />} />
         </Route>
         <Route element={<Guard role="personal" />}>
           <Route path="/personal" element={<StartPage role="personal" />} />
+          <Route path="/personal/profile" element={<ProfilePage role="personal" />} />
         </Route>
         <Route element={<Guard role="dealer" />}>
           <Route path="/dealer" element={<StartPage role="dealer" />} />
+          <Route path="/dealer/profile" element={<ProfilePage role="dealer" />} />
         </Route>
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>

@@ -1,19 +1,25 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { LogOut, Menu, Search, X } from 'lucide-react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { ArrowLeftRight, LogOut, Menu, Search, X } from 'lucide-react'
 import Logo from './Logo.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 import { profiles } from '../data/users.js'
 import { useSession } from '../store/Session.jsx'
 
 function Sidebar({ role, fixed, on_navigate }) {
-  const { user, sign_out } = useSession()
+  const navigate = useNavigate()
+  const { user, sign_out, switch_role } = useSession()
   const foot_ref = useRef(null)
   const profile = profiles[role]
+  const other = role === 'dealer' ? 'personal' : 'dealer'
   const shown_name = role === 'dealer' ? user.showroom : user.name
   const [failure, set_failure] = useState(null)
   const fail = (error) => set_failure(error.message)
   const leave = () => sign_out().catch(fail)
+  const change_profile = () =>
+    switch_role(other)
+      .then(() => navigate(profiles[other].home))
+      .catch(fail)
 
   // keep the car above the line
   useLayoutEffect(() => {
@@ -57,10 +63,17 @@ function Sidebar({ role, fixed, on_navigate }) {
 
       <div ref={foot_ref} className="shrink-0">
         <div className="border-line flex items-center justify-between gap-1 border-t py-3 pr-4 pl-3">
-          <div className="min-w-0 flex-1 px-3 py-1.5">
+          <NavLink
+            to={`${profile.home}/profile`}
+            onClick={on_navigate}
+            title="Open your profile"
+            className={({ isActive }) =>
+              `hover:bg-sunken min-w-0 flex-1 rounded px-3 py-1.5 transition-colors ${isActive ? 'bg-accent-soft' : ''}`
+            }
+          >
             <span className="block truncate text-sm font-semibold">{shown_name}</span>
             <span className="text-muted block text-xs">{profile.kind}</span>
-          </div>
+          </NavLink>
           <button
             type="button"
             onClick={leave}
@@ -75,6 +88,16 @@ function Sidebar({ role, fixed, on_navigate }) {
           <p role="alert" className="text-loss px-6 pb-3 text-xs">
             {failure}
           </p>
+        )}
+        {user.roles.includes(other) && (
+          <button
+            type="button"
+            onClick={change_profile}
+            className="text-accent-ink hover:bg-sunken mx-3 mb-3 flex items-center gap-2 rounded px-3 py-1.5 text-xs font-semibold transition-colors"
+          >
+            <ArrowLeftRight className="size-3.5" strokeWidth={1.75} />
+            Switch to {profiles[other].kind.toLowerCase()}
+          </button>
         )}
       </div>
     </div>

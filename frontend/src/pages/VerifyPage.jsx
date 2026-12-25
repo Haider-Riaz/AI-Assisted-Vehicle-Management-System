@@ -11,22 +11,34 @@ const check = (values) => ({
   password: values.password ? undefined : 'Enter your password',
 })
 
-export default function VerifyPage() {
+const texts = {
+  verify: {
+    path: 'auth/verify/',
+    title: 'Confirm your email',
+    note: 'Enter the password you chose when you created the account.',
+  },
+  email: {
+    path: 'auth/email/confirm/',
+    title: 'Confirm your new email',
+    note: 'Enter your password. From then on you sign in with this address.',
+  },
+}
+
+export default function VerifyPage({ kind = 'verify' }) {
+  const { path, title, note } = texts[kind]
   const { enter_app, leaving } = useOutletContext()
   const code = useEmailCode()
   const form = useServerForm({ password: '' }, check, async ({ password }) => {
-    const { user } = await post('auth/verify/', { code, password })
+    const { user } = await post(path, { code, password })
     enter_app(user)
   })
 
   return (
     <div className="settle">
-      <h2 className="display text-3xl">Confirm your email</h2>
+      <h2 className="display text-3xl">{title}</h2>
       {code ? (
         <form onSubmit={form.submit} noValidate className="mt-6 space-y-6">
-          <p className="text-muted text-sm leading-relaxed">
-            Enter the password you chose when you created the account.
-          </p>
+          <p className="text-muted text-sm leading-relaxed">{note}</p>
           <PasswordField
             label="Password"
             autoComplete="current-password"
