@@ -97,4 +97,9 @@ async function ask(method, path, body) {
 
 export const api = async (method, path, body) => read(await ask(method, path, body))
 
+export async function api_blob(path) {
+  const response = await ask('GET', path)
+  return response.ok ? response.blob() : read(response)
+}
+
 export const post = (path, body) => api('POST', path, body)

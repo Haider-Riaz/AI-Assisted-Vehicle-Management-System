@@ -13,3 +13,4 @@
 - personal owner and dealership profiles on one account
 - vehicles of personal owners
 - reminders by date and mileage, alerts and reminder emails
+- private documents with checked uploads and renewal reminders

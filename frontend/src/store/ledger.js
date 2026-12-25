@@ -5,6 +5,9 @@ export const find = (items, id) => items.find((item) => item.id === id)
 
 export const car_name = (car) => (car ? `${car.make} ${car.model}` : '')
 
+export const matches = (search, ...parts) =>
+  parts.join(' ').toLowerCase().includes(search.trim().toLowerCase())
+
 // reminders
 export function reminder_state(reminder, car) {
   const days = reminder.date ? days_between(today, reminder.date) : null

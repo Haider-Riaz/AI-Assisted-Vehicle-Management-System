@@ -1,4 +1,4 @@
-import { BellRing, CarFront, LayoutDashboard } from 'lucide-react'
+import { BellRing, CarFront, FileText, LayoutDashboard } from 'lucide-react'
 
 const link = (label, path, icon) => ({ label, path, icon })
 
@@ -11,6 +11,7 @@ export const profiles = {
       link('Dashboard', '/personal', LayoutDashboard),
       link('Vehicles', '/personal/vehicles', CarFront),
       link('Reminders', '/personal/reminders', BellRing),
+      link('Documents', '/personal/documents', FileText),
     ],
   },
   dealer: {

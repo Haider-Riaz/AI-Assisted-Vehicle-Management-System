@@ -1,6 +1,6 @@
 # Test plan
 
-Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-REM`, `T-ALR`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
+Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-REM`, `T-ALR`, `T-DOC`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
 
 ## Accounts (FR1)
 
@@ -121,6 +121,23 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-ALR-16 | Sign-up | Brevo refuses | New account | Sign-up still answers | Deliberate failure | Invalid |
 | T-ALR-17 | Due text | Today | Due date is today | "due today" | Boundary value | Valid |
 
+## Documents and files (FR12)
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-DOC-01 | Upload | PDF, JPG, PNG | Three files with a wrong extension | Recognised by content, opens for the owner | Full path | Valid |
+| T-DOC-02 | Upload | Empty, program, script, SVG, GIF, false photo, cut-off files | Eight files | Refused, nothing stored | UC1 error 2 | Invalid |
+| T-DOC-03 | File size | Boundary of 5 MB | Exactly 5 MB, one byte more, much more | Saved, refused, refused | Boundary values | Valid and invalid |
+| T-DOC-04 | Upload | Small file, huge picture | 81 megapixels | Refused | Memory attack | Invalid |
+| T-DOC-05 | Photo privacy | Hidden camera data | Photo with extra data | Removed before storing | Privacy | Valid |
+| T-DOC-06 | File names | Paths, hidden characters, empty, too long | Six names | Safe short name | Injection | Invalid |
+| T-DOC-07 | File space | Boundary of the quota | One file too many | Refused | Stress limit | Invalid |
+| T-DOC-08 | Add document | Expiry in the future | Remind me selected | Reminder 30 days before | Link to reminders | Valid |
+| T-DOC-09 | Replace, delete | Existing file | New file, then delete | Old bytes removed from disk | Privacy | Valid |
+| T-DOC-10 | Add document | Missing title or file, unknown type, future issue, expiry on issue day | Five requests | Error on the field | One case per partition | Invalid |
+| T-DOC-11 | Files | Already used | Same file twice | Refused for a second record | State check | Invalid |
+| T-DOC-12 | Clean-up | Used, recent and unused files | Three files | Only the old unused file is removed | Maintenance job | Valid |
+
 ## Pages (NFR1)
 
 | ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
@@ -168,3 +185,7 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-WEB-25 | Reminders | Undo | Snooze, undo | Both sent in order | State transition | Valid |
 | T-WEB-26 | Reminder state | Overdue, soon, later | -1, 0, 14 and 15 days, 500 and 501 km | Right state on each side of the limit | Boundary values | Valid |
 | T-WEB-31 | Alerts | Failed email | Open, then clear | Count, reason, empty bell | UC2 error 2 | Invalid |
+| T-WEB-29 | File field | PDF, false photo, SVG | Three files | Only the PDF accepted | Checked before upload | Valid and invalid |
+| T-WEB-30 | File field | Repeated input | Same file twice | Uploaded once | Retry after an error | Valid |
+| T-WEB-35 | Add document | Empty form | Save | File and name are asked for | Required field | Invalid |
+| T-WEB-36 | Document list | Expired and valid | Two documents | Expired one first, with its days | Order | Valid |

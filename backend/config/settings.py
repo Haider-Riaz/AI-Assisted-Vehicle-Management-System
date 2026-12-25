@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "apps.shared",
     "apps.accounts",
     "apps.vehicles",
+    "apps.documents",
     "apps.reminders",
 ]
 
@@ -138,6 +139,7 @@ REST_FRAMEWORK = {
         "signup": "10/hour",
         "email": "5/hour",
         "link": "30/hour",
+        "upload": "60/hour",
     },
 }
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
@@ -191,10 +193,25 @@ EMAIL_TIMEOUT = 10
 EMAIL_IN_BACKGROUND = True
 DEFAULT_FROM_EMAIL = env("EMAIL_FROM", default="apexfleet.ai <no-reply@localhost>")
 
+# private files, never served as static files
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "private": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {
+            "location": env("FILES_DIR", default=str(BASE_DIR / "media")),
+            "file_permissions_mode": 0o600,
+            "directory_permissions_mode": 0o700,
+        },
+    },
+}
+
 # lists that can change without touching the database
 FUEL_TYPES = ["Petrol", "Diesel", "Hybrid", "Electric", "CNG"]
 OWNERSHIP_TYPES = ["Owned", "Financed", "Leased"]
 REMINDER_TYPES = ["Service", "Document"]
+DOCUMENT_TYPES = ["Registration", "Insurance", "Token tax", "Fitness", "Licence", "Other"]
 
 # region
 LANGUAGE_CODE = "en-gb"

@@ -48,3 +48,21 @@ export function past_date_error(value, today) {
   if (!value) return 'Choose a date'
   return value > today ? 'Choose today or an earlier date' : undefined
 }
+
+// files
+const signatures = {
+  'image/jpeg': [0xff, 0xd8, 0xff],
+  'image/png': [0x89, 0x50, 0x4e, 0x47],
+  'application/pdf': [0x25, 0x50, 0x44, 0x46],
+}
+
+export async function file_error(file, images_only = false) {
+  const signature = signatures[file.type]
+  if (!signature || (images_only && file.type === 'application/pdf'))
+    return images_only ? 'Choose a JPG or PNG photo' : 'Choose a JPG, PNG or PDF file'
+  if (file.size > 5 * 1024 * 1024) return 'Choose a file of 5 MB or less'
+  const bytes = new Uint8Array(await file.slice(0, 4).arrayBuffer())
+  return signature.every((byte, i) => bytes[i] === byte)
+    ? undefined
+    : 'This file is damaged or has the wrong file type'
+}
