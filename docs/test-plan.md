@@ -84,3 +84,6 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-SEC` a
 | T-WEB-64 | Forgotten password | Any address | One address | Same neutral answer | Accounts cannot be discovered | Valid |
 | T-WEB-70 | Whole app | Not signed in | Four addresses | Login page | Access control | Invalid |
 | T-WEB-71 | Whole app | Signed in, wrong profile address | Open, then sign out | Own profile, then the login page | Access control | Valid |
+| T-WEB-72 | Light and dark mode | Switch | Theme button | Colours change, choice is remembered | Preference | Valid |
+| T-WEB-73 | Menu on phones | Open and close | Menu button, Escape | Opens and closes | NFR7 | Valid |
+| T-WEB-74 | Sign out | No connection | Sign out | The reason is shown, still signed in | Deliberate failure | Invalid |

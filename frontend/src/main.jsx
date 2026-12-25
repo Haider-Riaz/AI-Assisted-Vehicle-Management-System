@@ -5,6 +5,9 @@ import '@fontsource-variable/archivo/standard.css'
 import '@fontsource-variable/jetbrains-mono'
 import './index.css'
 import App from './App.jsx'
+import { start_offline_page } from './lib/install.js'
+
+if (import.meta.env.PROD) start_offline_page()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

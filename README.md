@@ -59,7 +59,7 @@ cd ..\backend
 venv\Scripts\python serve.py
 ```
 
-This runs everything on http://localhost:8000. Stop `runserver` first, because it uses the same port.
+This runs everything on http://localhost:8000, where the app can be installed from the browser's menu. Stop `runserver` first, because it uses the same port.
 
 ## Tests
 

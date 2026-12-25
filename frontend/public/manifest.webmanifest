@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "apexfleet.ai",
+  "short_name": "apexfleet",
+  "description": "Vehicle costs, reminders and showroom records in one place",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a121b",
+  "theme_color": "#0a121b",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
