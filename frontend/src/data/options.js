@@ -9,6 +9,7 @@ export const document_types = [
   'Other',
 ]
 export const currencies = ['JPY', 'USD', 'GBP', 'AED', 'PKR']
+export const stock_statuses = ['In transit', 'In stock', 'Reserved']
 
 export const cost_labels = {
   purchase: 'Purchase price',

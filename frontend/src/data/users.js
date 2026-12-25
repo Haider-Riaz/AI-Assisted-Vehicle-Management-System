@@ -1,4 +1,4 @@
-import { BellRing, CarFront, FileText, LayoutDashboard } from 'lucide-react'
+import { BellRing, CarFront, FileText, LayoutDashboard, Warehouse } from 'lucide-react'
 
 const link = (label, path, icon) => ({ label, path, icon })
 
@@ -18,6 +18,9 @@ export const profiles = {
     home: '/dealer',
     kind: 'Dealership',
     search: 'Find a sale or customer',
-    nav: [link('Dashboard', '/dealer', LayoutDashboard)],
+    nav: [
+      link('Dashboard', '/dealer', LayoutDashboard),
+      link('Inventory', '/dealer/inventory', Warehouse),
+    ],
   },
 }

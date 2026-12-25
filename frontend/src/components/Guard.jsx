@@ -6,7 +6,6 @@ export default function Guard({ role }) {
   const { user } = useSession()
   if (!user) return <Navigate to="/login" replace />
   if (!user.roles.includes(role)) return <Navigate to={`/${user.role}`} replace />
-  if (role === 'dealer') return <Outlet />
   return (
     <StoreProvider key={`${user.id}${role}`} area={role}>
       <Outlet />

@@ -15,6 +15,12 @@ export default function Empty({ title, children, to, action }) {
   )
 }
 
+export const NoStock = () => (
+  <Empty title="Add your first car to stock" to="/dealer/inventory?new=1" action="Add car">
+    Costs, sales and reports all start from a car, so begin with one you have bought.
+  </Empty>
+)
+
 export const NoCars = () => (
   <Empty title="Add your first car" to="/personal/vehicles?new=1" action="Add car">
     Expenses and reminders belong to a car, so start with its company, model and mileage.
