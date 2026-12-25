@@ -8,3 +8,15 @@ export const document_types = [
   'Licence',
   'Other',
 ]
+export const currencies = ['JPY', 'USD', 'GBP', 'AED', 'PKR']
+
+export const cost_labels = {
+  purchase: 'Purchase price',
+  freight: 'Freight',
+  insurance: 'Insurance',
+  duty: 'Customs duty',
+  taxes: 'Taxes',
+  port: 'Port and clearance',
+  transport: 'Transport',
+  other: 'Other costs',
+}
