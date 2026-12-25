@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "apps.shared",
     "apps.accounts",
     "apps.vehicles",
+    "apps.reminders",
 ]
 
 MIDDLEWARE = [
@@ -175,7 +176,10 @@ if PROXY_COUNT:
 
 # email
 EMAIL_HOST = env("EMAIL_HOST", default="")
-if EMAIL_HOST:
+BREVO_API_KEY = env("BREVO_API_KEY", default="")
+if BREVO_API_KEY:
+    EMAIL_BACKEND = "apps.accounts.brevo.BrevoBackend"
+elif EMAIL_HOST:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
@@ -190,6 +194,7 @@ DEFAULT_FROM_EMAIL = env("EMAIL_FROM", default="apexfleet.ai <no-reply@localhost
 # lists that can change without touching the database
 FUEL_TYPES = ["Petrol", "Diesel", "Hybrid", "Electric", "CNG"]
 OWNERSHIP_TYPES = ["Owned", "Financed", "Leased"]
+REMINDER_TYPES = ["Service", "Document"]
 
 # region
 LANGUAGE_CODE = "en-gb"
