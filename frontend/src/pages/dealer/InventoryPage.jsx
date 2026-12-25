@@ -189,6 +189,7 @@ function CarDetails({ id, on_edit, on_close }) {
   if (!found) return null
   const car = stock_view(found)
   const sold = car.status === 'Sold'
+  const linked = total(data.bills.filter((bill) => bill.car === id))
   const path = `inventory/${id}/`
 
   const move = (status) =>
@@ -239,6 +240,7 @@ function CarDetails({ id, on_edit, on_close }) {
             ['Supplier', car.supplier],
             ['Bought on', full_date(car.acquired)],
             ['Owed to supplier', car.supplier_owed ? millions(car.supplier_owed) : 'Nothing'],
+            ['Showroom expenses on this car', linked ? millions(linked) : 'None'],
             ...(car.imported
               ? [
                   [
@@ -268,7 +270,7 @@ function CarDetails({ id, on_edit, on_close }) {
           <Button variant="outline" onClick={on_edit}>
             Edit
           </Button>
-          {!sold && (
+          {!sold && !linked && (
             <ConfirmButton confirm="Click again to delete" on_confirm={remove}>
               Delete
             </ConfirmButton>

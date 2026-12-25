@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import BillsPage from '../src/pages/dealer/BillsPage.jsx'
 import ImportCostsPage from '../src/pages/dealer/ImportCostsPage.jsx'
 import InventoryPage from '../src/pages/dealer/InventoryPage.jsx'
 import StoreProvider from '../src/store/Store.jsx'
@@ -41,7 +42,7 @@ let records
 let answer
 
 beforeEach(() => {
-  records = { stock: [car] }
+  records = { stock: [car], bills: [] }
   answer = () => ({})
   api.mockImplementation(async (method, path, body) =>
     path === 'dealer/records/' ? records : answer(method, path, body),
@@ -172,4 +173,36 @@ test('T-WEB-82 an imported car leads to its import costs', async () => {
   open(<InventoryPage />, '/dealer/inventory')
   fireEvent.click(await screen.findByRole('button', { name: 'Toyota Aqua 2020' }))
   expect(screen.getByRole('button', { name: 'Import costs' })).toBeTruthy()
+})
+
+test('T-WEB-84 an unpaid bill is counted and can be marked as paid', async () => {
+  const bill = { id: 'b1', category: 'Rent', amount: 250000, date: today, note: 'Rent', car: null }
+  records.bills = [{ ...bill, paid: false }]
+  open(<BillsPage />)
+  expect(await screen.findByText('1 bill unpaid, PKR 250,000')).toBeTruthy()
+  answer = () => {
+    records.bills = [{ ...bill, paid: true }]
+    return records.bills[0]
+  }
+  press('Mark as paid')
+  expect(await screen.findByText('Every bill is paid')).toBeTruthy()
+  expect(changes()[0]).toEqual(['PATCH', 'dealer/expenses/b1/', { paid: true }])
+})
+
+test('T-WEB-85 a car with showroom expenses cannot be deleted', async () => {
+  records.bills = [
+    {
+      id: 'b1',
+      category: 'Repairs',
+      amount: 20000,
+      date: today,
+      note: 'Tyres',
+      car: 'k1',
+      paid: true,
+    },
+  ]
+  open(<InventoryPage />, '/dealer/inventory')
+  fireEvent.click(await screen.findByRole('button', { name: 'Toyota Aqua 2020' }))
+  expect(screen.getByText('PKR 0.02m')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
 })

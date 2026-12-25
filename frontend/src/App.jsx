@@ -9,9 +9,11 @@ import ResetPage from './pages/ResetPage.jsx'
 import SignupPage from './pages/SignupPage.jsx'
 import StartPage from './pages/StartPage.jsx'
 import VerifyPage from './pages/VerifyPage.jsx'
+import BillsPage from './pages/dealer/BillsPage.jsx'
 import ImportCostsPage from './pages/dealer/ImportCostsPage.jsx'
 import InventoryPage from './pages/dealer/InventoryPage.jsx'
 import DocumentsPage from './pages/personal/DocumentsPage.jsx'
+import ExpensesPage from './pages/personal/ExpensesPage.jsx'
 import RemindersPage from './pages/personal/RemindersPage.jsx'
 import VehiclesPage from './pages/personal/VehiclesPage.jsx'
 import SessionProvider from './store/Session.jsx'
@@ -32,6 +34,7 @@ export default function App() {
         <Route element={<Guard role="personal" />}>
           <Route path="/personal" element={<StartPage role="personal" />} />
           <Route path="/personal/vehicles" element={<VehiclesPage />} />
+          <Route path="/personal/expenses" element={<ExpensesPage />} />
           <Route path="/personal/reminders" element={<RemindersPage />} />
           <Route path="/personal/documents" element={<DocumentsPage />} />
           <Route path="/personal/profile" element={<ProfilePage role="personal" />} />
@@ -40,6 +43,7 @@ export default function App() {
           <Route path="/dealer" element={<StartPage role="dealer" />} />
           <Route path="/dealer/inventory" element={<InventoryPage />} />
           <Route path="/dealer/import-costs" element={<ImportCostsPage />} />
+          <Route path="/dealer/expenses" element={<BillsPage />} />
           <Route path="/dealer/profile" element={<ProfilePage role="dealer" />} />
         </Route>
         <Route path="*" element={<Navigate to="/login" replace />} />

@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "apps.vehicles",
     "apps.documents",
     "apps.inventory",
+    "apps.expenses",
     "apps.reminders",
 ]
 
@@ -209,10 +210,13 @@ STORAGES = {
 }
 
 # lists that can change without touching the database
+EXPENSE_CATEGORIES = ["Fuel", "Service", "Repair", "Documents", "Other"]
 FUEL_TYPES = ["Petrol", "Diesel", "Hybrid", "Electric", "CNG"]
 OWNERSHIP_TYPES = ["Owned", "Financed", "Leased"]
 REMINDER_TYPES = ["Service", "Document"]
 DOCUMENT_TYPES = ["Registration", "Insurance", "Token tax", "Fitness", "Licence", "Other"]
+
+SHOWROOM_CATEGORIES = ["Rent", "Salaries", "Utilities", "Marketing", "Repairs", "Other"]
 STOCK_STATUSES = ["In transit", "In stock", "Reserved"]
 IMPORT_CHARGES = {
     "freight": "Freight",

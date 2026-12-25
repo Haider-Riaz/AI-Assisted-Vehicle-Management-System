@@ -159,11 +159,12 @@ def test_rejects(owner, data, field):
     assert not Document.objects.exists()
 
 
-def test_one_file_belongs_to_one_record(owner):
+def test_one_file_belongs_to_one_record(owner, car):
     """T-DOC-11"""
     file = owner.upload().json()["id"]
     row = owner.add("documents", file=file)
     assert "file" in owner.try_add("documents", file=file).json()
+    assert "receipt" in owner.try_add("expenses", car=car["id"], receipt=file).json()
     assert owner.edit("documents", row["id"], file=file, title="Same file").status_code == 200
 
 

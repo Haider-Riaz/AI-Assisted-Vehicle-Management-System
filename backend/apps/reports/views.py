@@ -5,6 +5,8 @@ from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsDealer, IsPersonalOwner
 from apps.documents.views import DocumentViewSet
+from apps.expenses.models import monthly_totals
+from apps.expenses.views import BillViewSet, ExpenseViewSet
 from apps.inventory.views import InventoryViewSet
 from apps.reminders.alerts import open_alerts
 from apps.reminders.serializers import AlertSerializer
@@ -35,11 +37,12 @@ class RecordsView(APIView):
 
 
 class PersonalRecordsView(RecordsView):
-    """Returns the records of a personal owner."""
+    """Returns the records and monthly totals of a personal owner."""
 
     permission_classes = [IsPersonalOwner]
     parts = {
         "cars": VehicleViewSet,
+        "expenses": ExpenseViewSet,
         "reminders": ReminderViewSet,
         "documents": DocumentViewSet,
     }
@@ -47,14 +50,20 @@ class PersonalRecordsView(RecordsView):
     def get(self, request):
         context = {"request": request}
         alerts = AlertSerializer(open_alerts(request.user), many=True, context=context)
-        return Response({**self.send(self.read()), "alerts": alerts.data})
+        return Response(
+            {
+                **self.send(self.read()),
+                "totals": monthly_totals(request.user),
+                "alerts": alerts.data,
+            }
+        )
 
 
 class DealerRecordsView(RecordsView):
     """Returns the records of a dealership."""
 
     permission_classes = [IsDealer]
-    parts = {"stock": InventoryViewSet}
+    parts = {"stock": InventoryViewSet, "bills": BillViewSet}
 
     def get(self, request):
         return Response(self.send(self.read()))

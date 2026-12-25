@@ -56,6 +56,11 @@ class StockCar(OwnedModel):
         """Add up the purchase price and every charge."""
         return sum(self.costs.values())
 
+    @property
+    def linked(self):
+        """Add up the showroom expenses recorded against this car."""
+        return sum(bill.amount for bill in self.bills.all())
+
     def forget_import(self):
         """Clear the exchange details after the purchase price was typed by hand."""
         self.price = self.rate = self.rate_date = None
