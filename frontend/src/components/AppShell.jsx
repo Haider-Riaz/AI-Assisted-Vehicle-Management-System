@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { ArrowLeftRight, LogOut, Menu, Search, X } from 'lucide-react'
+import AlertBell from './AlertBell.jsx'
 import Logo from './Logo.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 import { profiles } from '../data/users.js'
@@ -159,6 +160,7 @@ export default function AppShell({ role, search, on_search, search_label, childr
           </label>
         )}
         <div className="ml-auto flex items-center gap-2">
+          {role === 'personal' && <AlertBell />}
           <ThemeToggle />
         </div>
       </header>

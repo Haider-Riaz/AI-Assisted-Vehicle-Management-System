@@ -10,6 +10,7 @@ vi.mock('../src/lib/api.js', async (load) => ({
   api: vi.fn(),
   post: vi.fn(),
 }))
+vi.mock('../src/components/AlertBell.jsx', () => ({ default: () => null }))
 vi.mock('../src/store/Session.jsx', () => ({ useSession: vi.fn() }))
 
 // missing in the test browser
