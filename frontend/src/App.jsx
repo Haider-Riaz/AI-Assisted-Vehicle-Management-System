@@ -9,6 +9,7 @@ import ResetPage from './pages/ResetPage.jsx'
 import SignupPage from './pages/SignupPage.jsx'
 import StartPage from './pages/StartPage.jsx'
 import VerifyPage from './pages/VerifyPage.jsx'
+import VehiclesPage from './pages/personal/VehiclesPage.jsx'
 import SessionProvider from './store/Session.jsx'
 
 // routes
@@ -26,6 +27,7 @@ export default function App() {
         </Route>
         <Route element={<Guard role="personal" />}>
           <Route path="/personal" element={<StartPage role="personal" />} />
+          <Route path="/personal/vehicles" element={<VehiclesPage />} />
           <Route path="/personal/profile" element={<ProfilePage role="personal" />} />
         </Route>
         <Route element={<Guard role="dealer" />}>

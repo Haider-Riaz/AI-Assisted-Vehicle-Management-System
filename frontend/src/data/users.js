@@ -1,4 +1,4 @@
-import { LayoutDashboard } from 'lucide-react'
+import { CarFront, LayoutDashboard } from 'lucide-react'
 
 const link = (label, path, icon) => ({ label, path, icon })
 
@@ -7,7 +7,10 @@ export const profiles = {
     home: '/personal',
     kind: 'Personal owner',
     search: 'Find an expense',
-    nav: [link('Dashboard', '/personal', LayoutDashboard)],
+    nav: [
+      link('Dashboard', '/personal', LayoutDashboard),
+      link('Vehicles', '/personal/vehicles', CarFront),
+    ],
   },
   dealer: {
     home: '/dealer',

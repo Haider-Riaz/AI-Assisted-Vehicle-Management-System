@@ -1,6 +1,6 @@
 # Test plan
 
-Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
+Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
 
 ## Accounts (FR1)
 
@@ -75,6 +75,17 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-SEC-24 | Lockout | Same network, other person | 5 failures on another email | Signed in | Shared wifi is not blocked | Valid |
 | T-SEC-25 | Lockout | After a reset | New password | Signed in | Way out of a lock | Valid |
 
+## Vehicles (FR2)
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-VEH-01 | Records | New account | First sign-in | No records of any kind | Empty start | Valid |
+| T-VEH-02 | Add, edit, archive | Correct details | Plate with extra spaces and small letters | Saved in one form, archived, mileage corrected | Full path | Valid |
+| T-VEH-03 | Year and mileage | Boundaries | 1950 and next year, 0 and 2,000,000 km | Saved | Edges of the valid partition | Valid |
+| T-VEH-04 | Add car | Missing, malformed, outside each boundary | 15 requests, such as year 1949, mileage -1, 41-character name | Error on the field, nothing saved | One case per partition | Invalid |
+| T-VEH-05 | Plate | Repeated plate | Same plate for the same owner, then another owner | Refused, then accepted | Unique per owner | Valid and invalid |
+| T-VEH-06 | Delete car | Not offered | DELETE request | Error 405 | History is kept | Invalid |
+
 ## Pages (NFR1)
 
 | ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
@@ -112,3 +123,10 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-WEB-75 | Change email | No password, then a password | New address | Stopped, then a link is sent | Required field | Invalid and valid |
 | T-WEB-76 | Second profile | No showroom, then a showroom | Add a dealership profile | Stopped, then added | Required field | Invalid and valid |
 | T-WEB-77 | Second profile | Account with both | Switch | The other profile opens | Normal use | Valid |
+| T-WEB-20 | Personal pages | No cars | New account | "Add your first car" | Empty start | Valid |
+| T-WEB-21 | Personal pages | Records do not load | Failed request, then retry | Message, then the page | Deliberate failure | Invalid |
+| T-WEB-27 | Amount field | Inside, at and outside the limits, wrong formats | Nine values | Same rule as the server | Boundary values | Valid and invalid |
+| T-WEB-28 | Date field | Today, tomorrow | Two dates | Accepted, refused | Boundary values | Valid and invalid |
+| T-WEB-32 | Add car | Repeated plate | "lea 1" for a second car | Stopped at the field | Client check | Invalid |
+| T-WEB-33 | Add car | Correct details | Mileage "12,500" | Saved as 12500, message shown | Normal use | Valid |
+| T-WEB-34 | Archive car | Archive, then undo | Two clicks | Both changes reach the server | Correction | Valid |
