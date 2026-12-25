@@ -9,6 +9,7 @@ from . import views
 urlpatterns = [
     path(settings.ADMIN_PATH, admin.site.urls),
     path("api/auth/", include("apps.accounts.urls")),
+    path("api/personal/", include("config.personal_urls")),
     path("api/health/", views.health),
     re_path(r"^(?!api/|static/|assets/).*$", views.page),
 ]

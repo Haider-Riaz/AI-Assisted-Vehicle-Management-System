@@ -26,7 +26,9 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "axes",
+    "apps.shared",
     "apps.accounts",
+    "apps.vehicles",
 ]
 
 MIDDLEWARE = [
@@ -184,6 +186,10 @@ EMAIL_USE_TLS = True
 EMAIL_TIMEOUT = 10
 EMAIL_IN_BACKGROUND = True
 DEFAULT_FROM_EMAIL = env("EMAIL_FROM", default="apexfleet.ai <no-reply@localhost>")
+
+# lists that can change without touching the database
+FUEL_TYPES = ["Petrol", "Diesel", "Hybrid", "Electric", "CNG"]
+OWNERSHIP_TYPES = ["Owned", "Financed", "Leased"]
 
 # region
 LANGUAGE_CODE = "en-gb"
