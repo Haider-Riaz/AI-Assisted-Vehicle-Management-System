@@ -1,6 +1,6 @@
 # Test plan
 
-Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-REM`, `T-ALR`, `T-DOC`, `T-INV`, `T-IMP`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
+Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-EXP`, `T-REM`, `T-ALR`, `T-DOC`, `T-INV`, `T-IMP`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
 
 ## Accounts (FR1)
 
@@ -86,6 +86,25 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-VEH-05 | Plate | Repeated plate | Same plate for the same owner, then another owner | Refused, then accepted | Unique per owner | Valid and invalid |
 | T-VEH-06 | Delete car | Not offered | DELETE request | Error 405 | History is kept | Invalid |
 
+## Expenses (FR3, FR4, UC1)
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-EXP-01 | Log, edit, delete | Correct details | 6500.50, then 7000 | Saved, changed, removed | Full path | Valid |
+| T-EXP-02 | Amount | Below, at, inside, at and above the limits, not a number | 0, -1, 0.01, 5000, 10,000,000, 10,000,000.01, 1.234, empty, abc, NaN, Infinity | 0.01 to 10,000,000 saved, others refused | Boundary values and midpoint | Valid and invalid |
+| T-EXP-03 | Date | Today, tomorrow, oldest, impossible, empty | Six dates | Only today and 1950-01-01 saved | UC1 error 1 | Valid and invalid |
+| T-EXP-04 | Log expense | Missing and unknown values | Empty note, 121 characters, unknown category, no car | Error on the field | One case per partition | Invalid |
+| T-EXP-05 | Monthly totals | Several cars, categories and months | 0.10 + 0.20 + 100, 900, 50, 70 | 100.30, 900, 50 and 70 in the right groups | Exact money arithmetic | Valid |
+| T-EXP-06 | Mileage reading | Higher, older, one below | 82,500, 50,000, 82,499 | Raised, unchanged, refused | State of the car | Valid and invalid |
+| T-EXP-07 | Archived car | New and existing expense | Add, then edit | Refused, then saved | State check | Valid and invalid |
+| T-EXP-08 | Service expense | Repeating reminder due | Service today | Reminder moves three months | UC1 link to UC2 | Valid |
+| T-EXP-09 | Service expense | Service from 2020 | Three kinds of reminder | Reminder unchanged | Old entries do no harm | Valid |
+| T-EXP-10 | Receipt | Replaced, then deleted | Two files | Old file removed each time | No forgotten files | Valid |
+| T-EXP-11 | Saving | Component failure | Database error during save | "Nothing was saved", full rollback | UC1 error 3 | Invalid |
+| T-EXP-12 | Showroom expense | Unpaid, for one car | 20,000.50, marked as paid, deleted | Saved, changed, removed | Full path | Valid |
+| T-EXP-13 | Showroom expense | Missing, malformed, outside each boundary | Six requests, such as 0, 1,000,000,000.01, tomorrow | Error on the field, nothing saved | One case per partition | Invalid |
+| T-EXP-14 | Both kinds | Another user, another dealership, wrong profile | Read, edit, delete, use their car | Error 404, 400 and 403, nothing shown | Access control | Invalid |
+
 ## Reminders (FR5, UC2)
 
 | ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
@@ -148,7 +167,7 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-INV-04 | Add car | Missing origin | No origin | Error on the field | UC3 error 2 | Invalid |
 | T-INV-05 | Chassis | Repeated chassis | Same number in small letters, then another dealership | Refused, then accepted | UC3 error 1 | Valid and invalid |
 | T-INV-06 | Photos | Photo, same photo again, PDF | Three files | Only the first is attached | UC3 error 3 | Valid and invalid |
-| T-INV-07 | Delete car | Car with a photo | One car | Deleted with its photo | State check | Valid |
+| T-INV-07 | Delete car | With and without history | Car with an expense | Refused, then deleted with its photo | State check | Valid and invalid |
 | T-INV-08 | Stock | Another dealership, a personal owner | Read, edit, delete, import costs, photos | Error 404 and 403, nothing changed | Access control | Invalid |
 
 ## Import costs (FR8, UC4)
@@ -229,3 +248,9 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-WEB-80 | Import costs | Estimate before buying | PKR 3,000,000, duty 500,000, sold for 3,250,000 | Landed cost 3,500,000, loss 0.25m, no save button | Live calculation | Valid |
 | T-WEB-81 | Import costs | Local car | Its address opened | Explained, no form | UC4 error 2 | Invalid |
 | T-WEB-82 | Inventory | Imported car | Car opened | Button to its import costs | Link between pages | Valid |
+| T-WEB-22 | Expense form | Repeated input | Form sent twice | Saved once | Double click | Valid |
+| T-WEB-23 | Expense form | Component failure | Server error | Message shown, typed values kept | Deliberate failure | Invalid |
+| T-WEB-24 | Expense form | Empty | No amount | Error shown, nothing sent | Missing input | Invalid |
+| T-WEB-83 | Expenses | Category chosen | Fuel 6,500 and service 14,000 | Only the service is listed, year total unchanged | Filter | Valid |
+| T-WEB-84 | Showroom expenses | Unpaid, then paid | One bill | Counted as unpaid, then every bill is paid | State transition | Valid |
+| T-WEB-85 | Inventory | Car with expenses | Car opened | Sum shown, no delete button | State check | Invalid |
