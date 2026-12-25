@@ -5,14 +5,17 @@ import BillsPage from '../src/pages/dealer/BillsPage.jsx'
 import ImportCostsPage from '../src/pages/dealer/ImportCostsPage.jsx'
 import CustomersPage from '../src/pages/dealer/CustomersPage.jsx'
 import InventoryPage from '../src/pages/dealer/InventoryPage.jsx'
+import ReportsPage from '../src/pages/dealer/ReportsPage.jsx'
 import SalesPage from '../src/pages/dealer/SalesPage.jsx'
 import StoreProvider from '../src/store/Store.jsx'
-import { ApiError, api } from '../src/lib/api.js'
+import { ApiError, api, api_blob } from '../src/lib/api.js'
 import { today } from '../src/lib/dates.js'
+import { millions } from '../src/lib/format.js'
 
 vi.mock('../src/lib/api.js', async (original) => ({
   ...(await original()),
   api: vi.fn(),
+  api_blob: vi.fn(),
 }))
 vi.mock('../src/components/AppShell.jsx', () => ({ default: ({ children }) => children }))
 HTMLDialogElement.prototype.showModal = function () {
@@ -41,11 +44,19 @@ const car = {
   photos: [],
 }
 const customer = { id: 'p1', name: 'A. Khan', phone: '0300 1234567', email: '', city: '' }
+const month = today.slice(0, 7)
 let records
 let answer
 
 beforeEach(() => {
-  records = { stock: [car], customers: [customer], sales: [], bills: [] }
+  records = {
+    stock: [car],
+    customers: [customer],
+    sales: [],
+    bills: [],
+    months: {},
+    position: { receivable: 0, payable: 0, stock: 0 },
+  }
   answer = () => ({})
   api.mockImplementation(async (method, path, body) =>
     path === 'dealer/records/' ? records : answer(method, path, body),
@@ -278,4 +289,44 @@ test('T-WEB-90 the customer who owes money comes first and cannot be deleted', a
   press('Edit')
   expect(screen.getByRole('button', { name: 'Save customer' })).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
+})
+
+test('T-WEB-45 reports show the figures of the server', async () => {
+  records.months[month] = {
+    income: 4500000,
+    cost: 4000000,
+    gross: 500000,
+    spent: 700000,
+    net: -200000,
+    received: 1000000,
+  }
+  open(<ReportsPage />)
+  const line = (await screen.findByText('Net profit')).parentElement
+  expect(within(line).getByText('−PKR 200,000')).toBeTruthy()
+})
+
+test.each([
+  [7425000, 'PKR 7.43m'],
+  [-25000, '−PKR 0.03m'],
+  [0, 'PKR 0.00m'],
+])('T-WEB-46 shortens %s to %s', (value, text) => {
+  expect(millions(value)).toBe(text)
+})
+
+test('T-WEB-91 the PDF of the chosen month is saved, and a failure is explained', async () => {
+  const save = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  URL.createObjectURL = () => 'blob:report'
+  URL.revokeObjectURL = () => {}
+  api_blob.mockRejectedValueOnce(new ApiError('The server is not answering', {}))
+  records.months['2026-02'] = { income: 1, cost: 0, gross: 1, spent: 0, net: 1, received: 0 }
+  open(<ReportsPage />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Download PDF' }))
+  expect(await screen.findByText('The server is not answering')).toBeTruthy()
+  expect(save).not.toHaveBeenCalled()
+  type('Month', '2026-02')
+  api_blob.mockResolvedValueOnce(new Blob(['%PDF-']))
+  press('Download PDF')
+  await vi.waitFor(() => expect(save).toHaveBeenCalledOnce())
+  expect(api_blob).toHaveBeenLastCalledWith('dealer/reports/2026/02/')
+  expect(screen.queryByText('The server is not answering')).toBeNull()
 })

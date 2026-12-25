@@ -2,6 +2,7 @@ import {
   BellRing,
   Calculator,
   CarFront,
+  ChartNoAxesColumn,
   FileText,
   HandCoins,
   LayoutDashboard,
@@ -36,6 +37,7 @@ export const profiles = {
       link('Sales', '/dealer/sales', HandCoins),
       link('Customers', '/dealer/customers', Users),
       link('Expenses', '/dealer/expenses', ReceiptText),
+      link('Reports', '/dealer/reports', ChartNoAxesColumn),
     ],
   },
 }
