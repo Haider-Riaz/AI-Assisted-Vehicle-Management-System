@@ -50,6 +50,14 @@ Open http://localhost:5173 and create an account. The confirmation email is prin
 
 After getting new changes, run `venv\Scripts\python -m pip install -r requirements-dev.txt` and `venv\Scripts\python setup_local.py` in `backend`. It keeps your data.
 
+## Email
+
+Set `BREVO_API_KEY` and `EMAIL_FROM` in `backend/.env`, then test it with `venv\Scripts\python manage.py check_email you@example.com`. Brevo is used over the web, so blocked mail ports do not matter. `EMAIL_HOST` can be used for another mail server instead.
+
+## Daily job
+
+`venv\Scripts\python manage.py daily_jobs` emails due reminders, tries failed emails again and removes old sign-in records. Schedule it once an hour on the server. It never sends the same reminder twice.
+
 ## Finished app
 
 ```
