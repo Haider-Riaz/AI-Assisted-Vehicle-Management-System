@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsPersonalOwner
+from apps.documents.views import DocumentViewSet
 from apps.reminders.alerts import open_alerts
 from apps.reminders.serializers import AlertSerializer
 from apps.reminders.views import ReminderViewSet
@@ -39,6 +40,7 @@ class PersonalRecordsView(RecordsView):
     parts = {
         "cars": VehicleViewSet,
         "reminders": ReminderViewSet,
+        "documents": DocumentViewSet,
     }
 
     def get(self, request):

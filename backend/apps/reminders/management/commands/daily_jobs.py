@@ -24,6 +24,7 @@ class Command(BaseCommand):
         self.stdout.write(
             f"{result['new']} new alerts, {result['sent']} emails sent, {result['failed']} failed"
         )
+        call_command("clean_files", stdout=self.stdout)
 
         # old sign-in records
         old = timezone.now() - timedelta(days=keep_days)
