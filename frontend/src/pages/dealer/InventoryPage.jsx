@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Download, Plus } from 'lucide-react'
 import AppShell from '../../components/AppShell.jsx'
 import Button from '../../components/Button.jsx'
@@ -30,6 +30,7 @@ const last_year = Number(today.slice(0, 4)) + 1
 
 function CarForm({ car, on_close }) {
   const { data, change, say } = useStore()
+  const navigate = useNavigate()
   const sold = car?.status === 'Sold'
   const form = useServerForm(
     {
@@ -89,7 +90,11 @@ function CarForm({ car, on_close }) {
           asking: to_number(values.asking),
           supplier_owed: to_number(values.supplier_owed),
         },
-        car ? 'Car updated' : 'Car added to stock',
+        car
+          ? 'Car updated'
+          : imported
+            ? 'Car added. Now enter its import costs'
+            : 'Car added to stock',
       )
       on_close()
       if (photo) {
@@ -100,6 +105,7 @@ function CarForm({ car, on_close }) {
           say('Car saved, but the photo did not upload. Add it again from the car’s page')
         }
       }
+      if (!car && imported) navigate(`/dealer/import-costs?car=${row.id}`)
     },
   )
 
@@ -158,7 +164,13 @@ function CarForm({ car, on_close }) {
         />
         <Notice>{form.failure?.message}</Notice>
         <Button type="submit" disabled={form.busy}>
-          {form.busy ? 'Saving' : car ? 'Save car' : 'Add to stock'}
+          {form.busy
+            ? 'Saving'
+            : car
+              ? 'Save car'
+              : form.values.origin === 'imported'
+                ? 'Save and enter import costs'
+                : 'Add to stock'}
         </Button>
       </form>
     </Drawer>
@@ -167,6 +179,7 @@ function CarForm({ car, on_close }) {
 
 function CarDetails({ id, on_edit, on_close }) {
   const { data, change, attempt } = useStore()
+  const navigate = useNavigate()
   const form = useServerForm(
     {},
     () => ({}),
@@ -247,6 +260,11 @@ function CarDetails({ id, on_edit, on_close }) {
         />
         <Notice>{form.failure?.message}</Notice>
         <div className="flex flex-wrap gap-3">
+          {car.imported && (
+            <Button variant="outline" onClick={() => navigate(`/dealer/import-costs?car=${id}`)}>
+              Import costs
+            </Button>
+          )}
           <Button variant="outline" onClick={on_edit}>
             Edit
           </Button>

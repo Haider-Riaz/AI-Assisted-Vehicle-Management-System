@@ -16,3 +16,4 @@
 - private documents with checked uploads and renewal reminders
 - landed cost of imported cars
 - dealership inventory with stock numbers and photos
+- import costs page with an estimate before buying
