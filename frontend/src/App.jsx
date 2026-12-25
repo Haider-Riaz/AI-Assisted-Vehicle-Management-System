@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import CarButton from './components/CarButton.jsx'
 import Guard from './components/Guard.jsx'
 import AuthLayout from './pages/AuthLayout.jsx'
 import ForgotPage from './pages/ForgotPage.jsx'
@@ -29,6 +30,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
+      <CarButton />
     </SessionProvider>
   )
 }
