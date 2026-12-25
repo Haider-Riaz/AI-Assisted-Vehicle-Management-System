@@ -5,6 +5,18 @@ from django.db import connection
 from django.http import FileResponse, JsonResponse
 from django.views.decorators.http import require_safe
 
+locked_text = "Too many attempts. Wait 15 minutes or reset your password"
+
+
+def locked_out(request, *details):
+    """Answer a login that is locked after repeated failures."""
+    return JsonResponse({"detail": locked_text}, status=429)
+
+
+def csrf_failure(request, reason=""):
+    """Answer a failed forgery check without giving the reason away."""
+    return JsonResponse({"detail": "Refresh the page and try again"}, status=403)
+
 
 def not_found(request, exception=None):
     """Answer an unknown address."""

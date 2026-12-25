@@ -1,5 +1,9 @@
 Django>=5.2,<5.3
+djangorestframework>=3.16,<4
+djangorestframework-simplejwt>=5.5,<6
+django-axes>=8,<10
 django-environ>=0.12,<1
+argon2-cffi>=25.1,<26
 psycopg[binary]>=3.2,<4
 waitress>=3,<4
 whitenoise>=6.12,<7

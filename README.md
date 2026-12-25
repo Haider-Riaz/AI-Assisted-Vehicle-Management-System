@@ -16,7 +16,7 @@ AI-assisted vehicle management for car owners and dealerships. Developed by Apex
 ## Built with
 
 - front end: React, Vite, Tailwind CSS
-- back end: Python 3.12, Django
+- back end: Python 3.12, Django, Django REST Framework
 - database: PostgreSQL
 
 ## First setup (Windows)
@@ -30,7 +30,7 @@ cd ..\frontend
 npm install
 ```
 
-`setup_local.py` asks for your own PostgreSQL password once. It creates the database and a private `.env` file. Never commit `.env`.
+`setup_local.py` asks for your own PostgreSQL password once. It creates the database, the tables and a private `.env` file. Never commit `.env`.
 
 ## Run
 
@@ -46,9 +46,9 @@ cd frontend
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173 and create an account. The confirmation email is printed in the back end terminal.
 
-After getting new changes, run `venv\Scripts\python -m pip install -r requirements-dev.txt` and `venv\Scripts\python manage.py migrate`.
+After getting new changes, run `venv\Scripts\python -m pip install -r requirements-dev.txt` and `venv\Scripts\python setup_local.py` in `backend`. It keeps your data.
 
 ## Finished app
 

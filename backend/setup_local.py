@@ -68,6 +68,7 @@ def main():
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
     django.setup()
     call_command("migrate")
+    call_command("createcachetable")
     print("\nSetup finished. Start the server with: python manage.py runserver")
 
 
