@@ -254,3 +254,6 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-WEB-83 | Expenses | Category chosen | Fuel 6,500 and service 14,000 | Only the service is listed, year total unchanged | Filter | Valid |
 | T-WEB-84 | Showroom expenses | Unpaid, then paid | One bill | Counted as unpaid, then every bill is paid | State transition | Valid |
 | T-WEB-85 | Inventory | Car with expenses | Car opened | Sum shown, no delete button | State check | Invalid |
+| T-WEB-86 | Personal dashboard | This month and last month | 8,000 today, 9,500 on the first of last month | 1,500 less, one fill-up, one job, one overdue reminder | Same day of each month | Valid |
+| T-WEB-87 | Personal dashboard | No cars | New account | Welcome and "Add car" | Empty start | Valid |
+| T-WEB-88 | Personal dashboard | Search with and without a match | "fuel", then unknown words | Only the fuel, then a hint | Filter | Valid |

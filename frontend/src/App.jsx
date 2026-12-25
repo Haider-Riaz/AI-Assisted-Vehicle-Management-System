@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import ResetPage from './pages/ResetPage.jsx'
 import SignupPage from './pages/SignupPage.jsx'
+import PersonalDashboard from './pages/PersonalDashboard.jsx'
 import StartPage from './pages/StartPage.jsx'
 import VerifyPage from './pages/VerifyPage.jsx'
 import BillsPage from './pages/dealer/BillsPage.jsx'
@@ -32,7 +33,7 @@ export default function App() {
           <Route path="/reset" element={<ResetPage />} />
         </Route>
         <Route element={<Guard role="personal" />}>
-          <Route path="/personal" element={<StartPage role="personal" />} />
+          <Route path="/personal" element={<PersonalDashboard />} />
           <Route path="/personal/vehicles" element={<VehiclesPage />} />
           <Route path="/personal/expenses" element={<ExpensesPage />} />
           <Route path="/personal/reminders" element={<RemindersPage />} />
