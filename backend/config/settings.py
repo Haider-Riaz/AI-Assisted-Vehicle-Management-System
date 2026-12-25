@@ -213,6 +213,7 @@ FUEL_TYPES = ["Petrol", "Diesel", "Hybrid", "Electric", "CNG"]
 OWNERSHIP_TYPES = ["Owned", "Financed", "Leased"]
 REMINDER_TYPES = ["Service", "Document"]
 DOCUMENT_TYPES = ["Registration", "Insurance", "Token tax", "Fitness", "Licence", "Other"]
+STOCK_STATUSES = ["In transit", "In stock", "Reserved"]
 IMPORT_CHARGES = {
     "freight": "Freight",
     "insurance": "Insurance",
