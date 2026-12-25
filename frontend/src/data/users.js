@@ -3,8 +3,10 @@ import {
   Calculator,
   CarFront,
   FileText,
+  HandCoins,
   LayoutDashboard,
   ReceiptText,
+  Users,
   Warehouse,
 } from 'lucide-react'
 
@@ -31,6 +33,8 @@ export const profiles = {
       link('Dashboard', '/dealer', LayoutDashboard),
       link('Inventory', '/dealer/inventory', Warehouse),
       link('Import costs', '/dealer/import-costs', Calculator),
+      link('Sales', '/dealer/sales', HandCoins),
+      link('Customers', '/dealer/customers', Users),
       link('Expenses', '/dealer/expenses', ReceiptText),
     ],
   },

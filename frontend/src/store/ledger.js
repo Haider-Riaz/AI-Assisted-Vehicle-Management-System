@@ -6,13 +6,11 @@ export const total = (items, pick = (item) => item.amount) =>
   items.reduce((sum, item) => sum + pick(item), 0)
 
 export const find = (items, id) => items.find((item) => item.id === id)
-
 export const by_date = (items) => [...items].sort((a, b) => b.date.localeCompare(a.date))
-
-export const car_name = (car) => (car ? `${car.make} ${car.model}` : '')
-
 export const matches = (search, ...parts) =>
   parts.join(' ').toLowerCase().includes(search.trim().toLowerCase())
+
+export const car_name = (car) => (car ? `${car.make} ${car.model}` : '')
 
 // reminders
 export function reminder_state(reminder, car) {
@@ -51,6 +49,15 @@ export const stock_view = (item) => ({
 })
 
 export const all_stock = (data) => data.stock.map(stock_view)
+export const unsold = (data) => all_stock(data).filter((item) => item.status !== 'Sold')
+
+export const sale_view = (data, item) => ({
+  ...item,
+  name: stock_view(find(data.stock, item.car)).name,
+  buyer: find(data.customers, item.customer).name,
+})
+
+export const all_sales = (data) => data.sales.map((item) => sale_view(data, item))
 
 export const due_text = (reminder) =>
   [reminder.date && full_date(reminder.date), reminder.mileage && `${number(reminder.mileage)} km`]

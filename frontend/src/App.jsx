@@ -11,8 +11,10 @@ import PersonalDashboard from './pages/PersonalDashboard.jsx'
 import StartPage from './pages/StartPage.jsx'
 import VerifyPage from './pages/VerifyPage.jsx'
 import BillsPage from './pages/dealer/BillsPage.jsx'
+import CustomersPage from './pages/dealer/CustomersPage.jsx'
 import ImportCostsPage from './pages/dealer/ImportCostsPage.jsx'
 import InventoryPage from './pages/dealer/InventoryPage.jsx'
+import SalesPage from './pages/dealer/SalesPage.jsx'
 import DocumentsPage from './pages/personal/DocumentsPage.jsx'
 import ExpensesPage from './pages/personal/ExpensesPage.jsx'
 import RemindersPage from './pages/personal/RemindersPage.jsx'
@@ -44,6 +46,8 @@ export default function App() {
           <Route path="/dealer" element={<StartPage role="dealer" />} />
           <Route path="/dealer/inventory" element={<InventoryPage />} />
           <Route path="/dealer/import-costs" element={<ImportCostsPage />} />
+          <Route path="/dealer/sales" element={<SalesPage />} />
+          <Route path="/dealer/customers" element={<CustomersPage />} />
           <Route path="/dealer/expenses" element={<BillsPage />} />
           <Route path="/dealer/profile" element={<ProfilePage role="dealer" />} />
         </Route>
