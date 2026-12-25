@@ -38,7 +38,9 @@ def calculate(dealer, car, **changes):
 # stock
 def test_new_dealership_is_empty(dealer):
     """T-INV-01"""
-    assert not any(dealer.records().values())
+    records = dealer.records()
+    assert records.pop("position") == {"receivable": 0, "payable": 0, "stock": 0}
+    assert not any(records.values())
 
 
 def test_add_edit_and_number(dealer, stock):

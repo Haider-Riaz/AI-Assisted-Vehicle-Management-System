@@ -161,7 +161,7 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 
 | ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-INV-01 | Records | New dealership | First sign-in | No records | Empty start | Valid |
+| T-INV-01 | Records | New dealership | First sign-in | No records, every figure 0 | Empty start | Valid |
 | T-INV-02 | Stock number | Add, edit, delete, add | Three cars | S-001, S-002, then S-003 | Numbers are never used twice | Valid |
 | T-INV-03 | Add car | Missing, malformed, outside each boundary | 14 requests, such as year 1949, price 0, future date | Error on the field, nothing saved | UC3 error 2 | Invalid |
 | T-INV-04 | Add car | Missing origin | No origin | Error on the field | UC3 error 2 | Invalid |
@@ -206,7 +206,17 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-PAY-03 | Payment | Entered by mistake | Remove | Balance restored | Correction | Valid |
 | T-CUS-01 | Delete customer | With and without a sale | Delete twice | Refused, then deleted | State check | Valid and invalid |
 | T-CUS-02 | Phone | Shortest, longest, too short, letters, other digits, empty | Six numbers | First two shapes accepted | Boundary values | Valid and invalid |
+
+## Reports (FR9, FR10)
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-RPT-01 | Monthly figures | Profit, loss and payment-only months | Two sales, two expenses, three payments | Six figures for each of three months | Documented formulas | Valid |
+| T-RPT-02 | Money position | Owed to and by the showroom | Same records | 4,600,000, 370,000 and 1,000,000 | Documented formulas | Valid |
+| T-RPT-03 | PDF | Month with records | Showroom name with symbols | Valid PDF | Export | Valid |
+| T-RPT-04 | PDF | Empty month, impossible month and year | Three addresses | PDF, then error 404 | Boundary values | Valid and invalid |
 | T-RPT-05 | Performance | 1 and 5 sales | Same page | Same number of database queries | Speed does not fall with size | Valid |
+| T-RPT-06 | PDF | Personal owner, visitor | Same address | Error 403 and 401 | Access control | Invalid |
 
 ## Pages (NFR1)
 
@@ -303,3 +313,6 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-WEB-44 | Sale form | New customer refused by the server | Save | Error on the phone field | Server rules | Invalid |
 | T-WEB-89 | Payment form | One rupee above the balance, then the balance | PKR 3,600,001 and 3,600,000 | Stopped at the field, then saved | Boundary values | Valid and invalid |
 | T-WEB-90 | Customers | With and without money owed | Two customers, one sale | The one who owes comes first, no delete button | State check | Valid |
+| T-WEB-45 | Reports | Loss | Figures from the server | Net loss shown with a minus | Display | Valid |
+| T-WEB-46 | Short amounts | Exact half, loss, zero | Three amounts | 7.43m, −0.03m, 0.00m | Rounding | Valid |
+| T-WEB-91 | Reports | PDF fails, then works | February chosen | Reason shown, then the right month is saved | Deliberate failure | Valid and invalid |
