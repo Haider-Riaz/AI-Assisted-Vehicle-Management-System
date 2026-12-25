@@ -1,6 +1,6 @@
 # Test plan
 
-Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-EXP`, `T-REM`, `T-ALR`, `T-DOC`, `T-INV`, `T-IMP`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
+Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-EXP`, `T-REM`, `T-ALR`, `T-DOC`, `T-INV`, `T-IMP`, `T-SAL`, `T-PAY`, `T-CUS`, `T-RPT`, `T-PRI`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
 
 ## Accounts (FR1)
 
@@ -186,6 +186,28 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-IMP-10 | Purchase price | At and above the limit | PKR 1,000,000,000 and 1,000,000,001 | Accepted, refused | Boundary values | Valid and invalid |
 | T-IMP-11 | Date of the rates | Today, tomorrow | Two dates | Accepted, refused | Boundary values | Valid and invalid |
 
+## Sales, payments and customers (FR7, FR9, UC5)
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-SAL-01 | Record sale | Car in stock with deposit | Price 4,500,000, deposit 1,000,000 | Balance 3,500,000, profit 500,000, status Sold | Full path | Valid |
+| T-SAL-02 | Record sale | New customer | Name and phone | Sale and customer saved | Full path | Valid |
+| T-SAL-03 | Deposit | Boundaries | -1, 0, the price, one paisa more | 0 to the price accepted | UC5 error 2 | Valid and invalid |
+| T-SAL-04 | Sale date | Boundaries | Purchase day, day before, today, tomorrow | First and third accepted | Boundary values | Valid and invalid |
+| T-SAL-05 | Record sale | Missing and malformed values | Eight requests | Error on the field, nothing saved | One case per partition | Invalid |
+| T-SAL-06 | Car status | In transit, in stock, reserved | Sell each | In transit refused | All states | Valid and invalid |
+| T-SAL-07 | Car status | Already sold | Second sale | Refused | UC5 error 1 | Invalid |
+| T-SAL-08 | Record sale | Component failure | Database error at the payment | No sale, no customer, car still in stock | UC5 error 3 | Invalid |
+| T-SAL-09 | Cancel sale | Sold car | Cancel, sell again | Payments removed, car returns, new number | State transition | Valid |
+| T-SAL-10 | Sold car | Status, purchase date, cost | Three edits | Only the cost can be corrected | State check | Valid and invalid |
+| T-SAL-11 | Profit | Expenses on the car and general | 600,000 and 99 | Only the first lowers the car's profit | Documented formula | Valid |
+| T-PAY-01 | Payment | Above, below and equal to the balance | Four payments | Never more than the balance | Boundary values | Valid and invalid |
+| T-PAY-02 | Payment | Zero, before the sale, tomorrow, unknown method | Four payments | Error on the field | One case per partition | Invalid |
+| T-PAY-03 | Payment | Entered by mistake | Remove | Balance restored | Correction | Valid |
+| T-CUS-01 | Delete customer | With and without a sale | Delete twice | Refused, then deleted | State check | Valid and invalid |
+| T-CUS-02 | Phone | Shortest, longest, too short, letters, other digits, empty | Six numbers | First two shapes accepted | Boundary values | Valid and invalid |
+| T-RPT-05 | Performance | 1 and 5 sales | Same page | Same number of database queries | Speed does not fall with size | Valid |
+
 ## Pages (NFR1)
 
 | ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
@@ -195,6 +217,26 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-PAG-03 | Send the app | Other method | POST | Error 405 | Input check | Invalid |
 | T-PAG-04 | Send the app | Pages not built | Any address | Error 404 | Deliberate failure | Invalid |
 | T-PAG-05 | Health | Server and database running | Request | "ok" | Monitoring | Valid |
+
+## Privacy between users (NFR1)
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-PRI-01 | All records | Another owner's record | Read, change, delete on each type | Error 404, record unchanged | Access control | Invalid |
+| T-PRI-02 | Reminder steps | Another owner's reminder | Done, snooze, undo | Error 404 | Access control | Invalid |
+| T-PRI-03 | Files | Another owner's file | Open, attach | Refused | Access control | Invalid |
+| T-PRI-04 | Links | Another owner's car | Expense, reminder, document | Same error as a car that does not exist | Records cannot be discovered | Invalid |
+| T-PRI-05 | Owner | Typed-in owner | Another user's id | Ignored | Raising own rights | Invalid |
+| T-PRI-06 | Personal records | Dealership and visitor | Five addresses | Error 403 and 401 | Role check | Invalid |
+| T-PRI-07 | Files | Visitor | Open, upload | Error 401 | Access control | Invalid |
+| T-PRI-08 | Account | Deleted user | Delete | Every record removed | Privacy | Valid |
+| T-PRI-09 | Addresses | Malformed ids | 1, SQL text, a path | Error 404 | Injection | Invalid |
+| T-PRI-10 | Dealership records | Another dealership's record | Read, change, delete on each type | Error 404, record unchanged | Access control | Invalid |
+| T-PRI-11 | Dealership steps | Another dealership's record | Import costs, photos, payments | Error 404 | Access control | Invalid |
+| T-PRI-12 | Links | Another dealership's car and customer | Sale, expense | Refused | Access control | Invalid |
+| T-PRI-13 | Dealership records | Personal owner and visitor | Five addresses | Error 403 and 401 | Role check | Invalid |
+| T-PRI-14 | Two profiles | One person, both profiles | Personal car in a showroom expense | Refused, records stay apart | Profile separation | Invalid |
+| T-PRI-15 | Account | Deleted dealership | Delete | Every record removed | Privacy | Valid |
 
 ## Front end
 
@@ -257,3 +299,7 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-WEB-86 | Personal dashboard | This month and last month | 8,000 today, 9,500 on the first of last month | 1,500 less, one fill-up, one job, one overdue reminder | Same day of each month | Valid |
 | T-WEB-87 | Personal dashboard | No cars | New account | Welcome and "Add car" | Empty start | Valid |
 | T-WEB-88 | Personal dashboard | Search with and without a match | "fuel", then unknown words | Only the fuel, then a hint | Filter | Valid |
+| T-WEB-43 | Sale form | Deposit one rupee above the price | Save | Error shown, nothing sent | Boundary value | Invalid |
+| T-WEB-44 | Sale form | New customer refused by the server | Save | Error on the phone field | Server rules | Invalid |
+| T-WEB-89 | Payment form | One rupee above the balance, then the balance | PKR 3,600,001 and 3,600,000 | Stopped at the field, then saved | Boundary values | Valid and invalid |
+| T-WEB-90 | Customers | With and without money owed | Two customers, one sale | The one who owes comes first, no delete button | State check | Valid |

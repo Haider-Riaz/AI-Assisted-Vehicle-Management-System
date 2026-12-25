@@ -19,3 +19,5 @@
 - import costs page with an estimate before buying
 - personal and showroom expenses with receipts, charts and CSV download
 - personal dashboard
+- customers, sales, deposits and payments
+- tests that users cannot reach the records of others
