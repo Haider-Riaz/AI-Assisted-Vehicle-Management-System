@@ -7,8 +7,8 @@ import LoginPage from './pages/LoginPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import ResetPage from './pages/ResetPage.jsx'
 import SignupPage from './pages/SignupPage.jsx'
+import DealerDashboard from './pages/DealerDashboard.jsx'
 import PersonalDashboard from './pages/PersonalDashboard.jsx'
-import StartPage from './pages/StartPage.jsx'
 import VerifyPage from './pages/VerifyPage.jsx'
 import BillsPage from './pages/dealer/BillsPage.jsx'
 import CustomersPage from './pages/dealer/CustomersPage.jsx'
@@ -44,7 +44,7 @@ export default function App() {
           <Route path="/personal/profile" element={<ProfilePage role="personal" />} />
         </Route>
         <Route element={<Guard role="dealer" />}>
-          <Route path="/dealer" element={<StartPage role="dealer" />} />
+          <Route path="/dealer" element={<DealerDashboard />} />
           <Route path="/dealer/inventory" element={<InventoryPage />} />
           <Route path="/dealer/import-costs" element={<ImportCostsPage />} />
           <Route path="/dealer/sales" element={<SalesPage />} />

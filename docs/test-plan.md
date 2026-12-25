@@ -316,3 +316,8 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-WEB-45 | Reports | Loss | Figures from the server | Net loss shown with a minus | Display | Valid |
 | T-WEB-46 | Short amounts | Exact half, loss, zero | Three amounts | 7.43m, −0.03m, 0.00m | Rounding | Valid |
 | T-WEB-91 | Reports | PDF fails, then works | February chosen | Reason shown, then the right month is saved | Deliberate failure | Valid and invalid |
+| T-WEB-60 | Every page | Full records | 12 pages | Records shown, no broken values | Display | Valid |
+| T-WEB-61 | Every page | No records | 12 pages | Page works, no broken values | Empty state | Valid |
+| T-WEB-62 | Record forms | Existing record | Six pages | Form opens with its values | Display | Valid |
+| T-WEB-92 | Dealership dashboard | 60 and 61 days in stock | Two cars | Only the car with 61 days is counted as slow | Boundary values | Valid |
+| T-WEB-93 | Dealership dashboard | Car chosen with the keyboard | Enter on a car in the chart | Its costs and expected loss are shown | Works without a mouse | Valid |
