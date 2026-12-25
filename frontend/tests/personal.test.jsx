@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import DocumentsPage from '../src/pages/personal/DocumentsPage.jsx'
+import ExpenseForm from '../src/pages/personal/ExpenseForm.jsx'
+import ExpensesPage from '../src/pages/personal/ExpensesPage.jsx'
 import RemindersPage from '../src/pages/personal/RemindersPage.jsx'
 import VehiclesPage from '../src/pages/personal/VehiclesPage.jsx'
 import AlertBell from '../src/components/AlertBell.jsx'
@@ -32,7 +34,14 @@ let records
 let answer
 
 beforeEach(() => {
-  records = { cars: [{ ...car, archived: false }], reminders: [], documents: [], alerts: [] }
+  records = {
+    cars: [{ ...car, archived: false }],
+    expenses: [],
+    reminders: [],
+    documents: [],
+    totals: [],
+    alerts: [],
+  }
   answer = () => ({})
   api.mockImplementation(async (method, path, body) =>
     path === 'personal/records/' ? records : answer(method, path, body),
@@ -66,6 +75,75 @@ test('T-WEB-21 offers another try when records do not load', async () => {
   expect(await screen.findByText('The server is not answering')).toBeTruthy()
   press('Try again')
   expect(await screen.findByText('the page')).toBeTruthy()
+})
+
+// expense form
+test('T-WEB-22 saves an expense once and closes', async () => {
+  const close = vi.fn()
+  open(<ExpenseForm on_close={close} />)
+  await screen.findByLabelText('Amount in PKR')
+  type('Amount in PKR', '6,500')
+  type('What was it for?', '25 litres')
+  press('Save expense')
+  fireEvent.submit(document.querySelector('form'))
+  await vi.waitFor(() => expect(close).toHaveBeenCalledOnce())
+  expect(changes()).toEqual([
+    [
+      'POST',
+      'personal/expenses/',
+      {
+        car: 'c1',
+        category: 'Fuel',
+        date: today,
+        note: '25 litres',
+        amount: 6500,
+        mileage: null,
+        receipt: null,
+      },
+    ],
+  ])
+})
+
+test('T-WEB-23 keeps the form open when saving fails', async () => {
+  const close = vi.fn()
+  answer = () => {
+    throw new ApiError('Nothing was saved. Try again in a moment', { fields: {} })
+  }
+  open(<ExpenseForm on_close={close} />)
+  await screen.findByLabelText('Amount in PKR')
+  type('Amount in PKR', '6500')
+  type('What was it for?', '25 litres')
+  press('Save expense')
+  expect(await screen.findByText(/Nothing was saved/)).toBeTruthy()
+  expect(screen.getByLabelText('Amount in PKR').value).toBe('6500')
+  expect(close).not.toHaveBeenCalled()
+})
+
+test('T-WEB-24 stops an empty expense before the server', async () => {
+  open(<ExpenseForm on_close={vi.fn()} />)
+  await screen.findByLabelText('Amount in PKR')
+  press('Save expense')
+  expect(screen.getByText(/Enter an amount in numbers/)).toBeTruthy()
+  expect(changes()).toEqual([])
+})
+
+test('T-WEB-83 a month and a category narrow the list', async () => {
+  const month = today.slice(0, 7)
+  const base = { car: 'c1', date: today, mileage: null, receipt: null }
+  records.expenses = [
+    { ...base, id: 'e1', category: 'Fuel', amount: 6500, note: '25 litres' },
+    { ...base, id: 'e2', category: 'Service', amount: 14000, note: 'Oil change' },
+  ]
+  records.totals = [
+    { month, car: 'c1', category: 'Fuel', amount: 6500, count: 1 },
+    { month, car: 'c1', category: 'Service', amount: 14000, count: 1 },
+  ]
+  open(<ExpensesPage />)
+  expect(await screen.findByText(/^PKR 20,500 spent in/)).toBeTruthy()
+  expect(screen.getByText('2 expenses, PKR 20,500')).toBeTruthy()
+  type('Category', 'Service')
+  expect(screen.getByText('1 expense, PKR 14,000')).toBeTruthy()
+  expect(screen.queryByText('25 litres')).toBeNull()
 })
 
 // vehicle form

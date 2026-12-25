@@ -7,6 +7,8 @@ export const total = (items, pick = (item) => item.amount) =>
 
 export const find = (items, id) => items.find((item) => item.id === id)
 
+export const by_date = (items) => [...items].sort((a, b) => b.date.localeCompare(a.date))
+
 export const car_name = (car) => (car ? `${car.make} ${car.model}` : '')
 
 export const matches = (search, ...parts) =>

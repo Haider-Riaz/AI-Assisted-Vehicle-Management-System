@@ -1,3 +1,12 @@
+export const expense_categories = ['Fuel', 'Service', 'Repair', 'Documents', 'Other']
+export const showroom_categories = [
+  'Rent',
+  'Salaries',
+  'Utilities',
+  'Marketing',
+  'Repairs',
+  'Other',
+]
 export const fuel_types = ['Petrol', 'Diesel', 'Hybrid', 'Electric', 'CNG']
 export const ownership_types = ['Owned', 'Financed', 'Leased']
 export const document_types = [

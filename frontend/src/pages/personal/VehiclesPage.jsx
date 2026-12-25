@@ -12,12 +12,13 @@ import PageHead from '../../components/PageHead.jsx'
 import Panel from '../../components/Panel.jsx'
 import Plate from '../../components/Plate.jsx'
 import SelectField from '../../components/SelectField.jsx'
-import { fuel_types, ownership_types } from '../../data/options.js'
+import Shares from '../../charts/Shares.jsx'
+import { expense_categories, fuel_types, ownership_types } from '../../data/options.js'
 import { today } from '../../lib/dates.js'
-import { number } from '../../lib/format.js'
+import { full_date, number, pkr, plural } from '../../lib/format.js'
 import { useServerForm } from '../../lib/useServerForm.js'
 import { required, to_number, whole_error } from '../../lib/validate.js'
-import { car_name, find, open_reminders } from '../../store/ledger.js'
+import { by_date, car_name, find, open_reminders, total } from '../../store/ledger.js'
 import { useStore } from '../../store/Store.jsx'
 
 const this_year = Number(today.slice(0, 4))
@@ -113,7 +114,13 @@ export default function VehiclesPage() {
   }, [params])
 
   const car = find(data.cars, selected) ?? data.cars[0]
+  const year = String(this_year)
+  const rows = by_date(data.expenses.filter((item) => item.car === car?.id))
+  const spent = data.totals.filter((item) => item.car === car?.id && item.month.startsWith(year))
+  const history = rows.filter((item) => item.category === 'Service' || item.category === 'Repair')
   const next = open_reminders(data).find((item) => item.car === car?.id)
+  const spent_on = (id) =>
+    total(data.totals.filter((item) => item.car === id && item.month.startsWith(year)))
 
   function archive() {
     const path = `vehicles/${car.id}/`
@@ -150,7 +157,7 @@ export default function VehiclesPage() {
                   {car_name(item)} {item.year}
                 </span>
                 <span className="text-muted mt-0.5 block text-sm">
-                  {item.archived ? 'Archived' : `${number(item.mileage)} km`}
+                  {item.archived ? 'Archived' : `${pkr(spent_on(item.id))} in ${year}`}
                 </span>
               </button>
             </li>
@@ -175,6 +182,21 @@ export default function VehiclesPage() {
             </div>
 
             <div className="mt-10 grid gap-x-10 gap-y-12 xl:grid-cols-2">
+              <Panel
+                title={`Cost in ${year}`}
+                note={`${pkr(total(spent))} across ${plural(
+                  total(spent, (item) => item.count),
+                  'expense',
+                )}`}
+              >
+                <Shares
+                  format={pkr}
+                  items={expense_categories.map((name) => [
+                    name,
+                    total(spent.filter((item) => item.category === name)),
+                  ])}
+                />
+              </Panel>
               <Panel title="Details">
                 <Facts
                   items={[
@@ -188,6 +210,35 @@ export default function VehiclesPage() {
                 />
               </Panel>
             </div>
+
+            <Panel title="Maintenance history" className="mt-12">
+              {history.length ? (
+                <ol className="border-accent ml-1 border-l-2">
+                  {history.slice(0, 12).map((item, i) => (
+                    <li
+                      key={item.id}
+                      className="settle relative grid grid-cols-[1fr_auto] gap-x-6 py-3 pl-7"
+                      style={{ animationDelay: `${i * 60}ms` }}
+                    >
+                      <span
+                        className={`border-accent absolute top-[18px] -left-[7px] size-3 rounded-full border-2 ${item.category === 'Repair' ? 'bg-canvas' : 'bg-accent'}`}
+                      />
+                      <span>
+                        <span className="block text-sm font-medium">{item.note}</span>
+                        <span className="text-muted block text-sm">
+                          {item.category}, {full_date(item.date)}
+                        </span>
+                      </span>
+                      <span className="figures text-sm">{pkr(item.amount)}</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="text-muted text-sm">
+                  No service or repair yet. Log one on the Expenses page and it appears here.
+                </p>
+              )}
+            </Panel>
           </div>
         )}
       </div>

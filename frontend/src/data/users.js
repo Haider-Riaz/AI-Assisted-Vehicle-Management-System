@@ -1,4 +1,12 @@
-import { BellRing, Calculator, CarFront, FileText, LayoutDashboard, Warehouse } from 'lucide-react'
+import {
+  BellRing,
+  Calculator,
+  CarFront,
+  FileText,
+  LayoutDashboard,
+  ReceiptText,
+  Warehouse,
+} from 'lucide-react'
 
 const link = (label, path, icon) => ({ label, path, icon })
 
@@ -10,6 +18,7 @@ export const profiles = {
     nav: [
       link('Dashboard', '/personal', LayoutDashboard),
       link('Vehicles', '/personal/vehicles', CarFront),
+      link('Expenses', '/personal/expenses', ReceiptText),
       link('Reminders', '/personal/reminders', BellRing),
       link('Documents', '/personal/documents', FileText),
     ],
@@ -22,6 +31,7 @@ export const profiles = {
       link('Dashboard', '/dealer', LayoutDashboard),
       link('Inventory', '/dealer/inventory', Warehouse),
       link('Import costs', '/dealer/import-costs', Calculator),
+      link('Expenses', '/dealer/expenses', ReceiptText),
     ],
   },
 }
