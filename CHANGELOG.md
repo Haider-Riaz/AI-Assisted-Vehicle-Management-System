@@ -9,3 +9,5 @@
 - lockout, rate limits, protected cookies and forgery checks
 - shared layout, menus, and light and dark mode
 - installable app with an offline page
+- profile page with name, email and password change
+- personal owner and dealership profiles on one account
