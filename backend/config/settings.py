@@ -145,6 +145,7 @@ REST_FRAMEWORK = {
         "link": "30/hour",
         "upload": "60/hour",
         "assistant": "60/day",
+        "lookup": "20/day",
     },
 }
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
@@ -237,6 +238,13 @@ PAYMENT_METHODS = ["Bank transfer", "Pay order", "Cash", "Cheque"]
 GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
 GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-3.5-flash-lite")
 GEMINI_TIMEOUT = env.int("GEMINI_TIMEOUT", default=45)
+IMPORT_PAGES = env.list(
+    "IMPORT_PAGES",
+    default=[
+        "https://www.naira.autos/tools/import-duty-calculator-pakistan",
+        "https://which.pk/business/guides/car-import-pakistan/",
+    ],
+)
 
 # region
 LANGUAGE_CODE = "en-gb"
