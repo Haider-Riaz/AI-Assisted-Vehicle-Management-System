@@ -8,6 +8,7 @@ from pathlib import Path
 
 import django
 import psycopg
+from cryptography.fernet import Fernet
 from django.core.management import call_command
 from psycopg import sql
 
@@ -44,6 +45,7 @@ def write_env(new_password):
         "DEBUG": "True",
         "SECRET_KEY": secrets.token_urlsafe(64),
         "DB_PASSWORD": new_password,
+        "BACKUP_KEY": Fernet.generate_key().decode(),
     }
     lines = []
     for line in (folder / ".env.example").read_text(encoding="utf-8").splitlines():

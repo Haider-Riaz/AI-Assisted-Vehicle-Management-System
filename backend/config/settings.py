@@ -259,6 +259,12 @@ if PAGES_DIR.is_dir():
     WHITENOISE_ROOT = PAGES_DIR
 WHITENOISE_IMMUTABLE_FILE_TEST = r"^/assets/.+-[\w-]{8}\.\w+$"
 
+# backups
+BACKUP_DIR = Path(env("BACKUP_DIR", default=str(BASE_DIR / "backups")))
+BACKUP_KEY = env("BACKUP_KEY", default="")
+BACKUP_DAILY = env.bool("BACKUP_DAILY", default=not DEBUG)
+BACKUPS_KEPT = 14
+
 # logs
 LOGGING = {
     "version": 1,
