@@ -1,6 +1,6 @@
 # Test plan
 
-Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-EXP`, `T-REM`, `T-ALR`, `T-DOC`, `T-INV`, `T-IMP`, `T-SAL`, `T-PAY`, `T-CUS`, `T-RPT`, `T-BAK`, `T-PRI`, `T-AI`, `T-RAT`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
+Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-EXP`, `T-REM`, `T-ALR`, `T-DOC`, `T-INV`, `T-IMP`, `T-SAL`, `T-PAY`, `T-CUS`, `T-RPT`, `T-BAK`, `T-PRI`, `T-AI`, `T-RAT`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`, `T-E2E` is in `e2e/tests`.
 
 ## Accounts (FR1)
 
@@ -394,3 +394,32 @@ Gemini is replaced by a stand-in, so the tests are repeatable and free. `python 
 | T-WEB-47 | Import costs | One rate not found | Rate typed in, then used | Duty, taxes and source filled in | User checks AI results | Valid |
 | T-WEB-96 | Import costs | Market rate fails, then works | Two requests | Typed rate kept, then today's rate filled in | Deliberate failure | Valid and invalid |
 | T-WEB-97 | Rate lookup | Engine below the limit | 49 cc | Stopped at the field, nothing sent | Boundary value | Invalid |
+
+## Whole system, in a real browser
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-E2E-01 | Accounts | New personal owner | Sign up, confirm, sign out, sign in, ended token | Every step works, locked pages stay locked | Full path | Valid |
+| T-E2E-02 | Accounts | Forgotten password, five wrong ones | New password, then failures | Old one refused, then locked | State transitions | Valid and invalid |
+| T-E2E-03 | Accounts | Both profiles, new email | Add, switch, change email | Both work with the new address | Full path | Valid |
+| T-E2E-04 | Roles | Wrong profile | Dealership page as an owner | Sent back | Access control | Invalid |
+| T-E2E-10 | Personal owner | Car, reminder, service with receipt | UC1 and UC2 | Reminder restarts, receipt opens | Use cases | Valid |
+| T-E2E-11 | Privacy | Two people | One car | The other sees nothing | Access control | Valid |
+| T-E2E-12 | Connection | Lost, then back | Save an expense | Explained, typed text kept, then saved | Deliberate failure | Invalid |
+| T-E2E-20 | Dealership | Import, sale, payments, report | UC3, UC4 and UC5 | Correct figures and PDF | Use cases | Valid |
+| T-E2E-21 | Sale | Five at the same moment | Same car | Sold once | Stress | Invalid |
+| T-E2E-22 | Assistant | Not agreed, then agreed | UC6 | Consent first, real name in the answer | Use case | Valid |
+| T-E2E-30 | Layout | Phone | Every page | No sideways scrolling | NFR7 | Valid |
+| T-E2E-31 | Installable app | Online, offline, online | Open a page | Offline page, no records on the device | FR14 | Valid |
+| T-E2E-40 | Accessibility | Public pages | Light and dark, desktop and phone | No WCAG 2.1 AA problem found by axe | NFR7 | Valid |
+| T-E2E-41 | Accessibility | Personal pages | Same | Same | NFR7 | Valid |
+| T-E2E-42 | Accessibility | Dealership pages and assistant | Same | Same | NFR7 | Valid |
+| T-E2E-43 | Accessibility | Keyboard only | Tab and Enter on the sign-in page | Signed in, the focused element is marked | NFR7 | Valid |
+
+## Performance (NFR3)
+
+| Test | Load | Expected outputs | Result on 26 December 2026 |
+| --- | --- | --- | --- |
+| `backend/load/locustfile.py` | 50 users for 60 seconds, 300 expenses each | No failure, 95% of every action within 3 seconds | Passed: no failure in 1,508 requests, slowest action (sign in) 0.84 seconds, dashboard 0.16 seconds |
+
+Measured on a two-core test machine, with the server on the same computer.
