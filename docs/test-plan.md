@@ -1,6 +1,6 @@
 # Test plan
 
-Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-EXP`, `T-REM`, `T-ALR`, `T-DOC`, `T-INV`, `T-IMP`, `T-SAL`, `T-PAY`, `T-CUS`, `T-RPT`, `T-PRI`, `T-AI`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
+Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-EXP`, `T-REM`, `T-ALR`, `T-DOC`, `T-INV`, `T-IMP`, `T-SAL`, `T-PAY`, `T-CUS`, `T-RPT`, `T-PRI`, `T-AI`, `T-RAT`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
 
 ## Accounts (FR1)
 
@@ -244,6 +244,25 @@ Gemini is replaced by a stand-in, so the tests are repeatable and free. `python 
 | T-AI-18 | Consent | Agreed, then taken back | Two questions | Off at first, second question refused and not sent | State transition | Valid and invalid |
 | T-AI-19 | Key check | Working and refused key | Command run twice | Result shown, key never shown | Secrets stay private | Valid and invalid |
 
+## Import rate lookup (FR8, FR13, UC7)
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-RAT-01 | Duty formula | All rates | 1,000,000 with six rates | Duty 656,500, taxes 524,389 | Hand-calculated example | Valid |
+| T-RAT-02 | Duty input | Boundaries, unknown rate, zero price | 300, 300.01, -1 and others | 0 to 300 accepted | Boundary values | Valid and invalid |
+| T-RAT-03 | Lookup | Same car twice, other engine | Three requests | Two requests to the AI | Results kept for one day | Valid |
+| T-RAT-04 | Lookup | Senseless rates | -1, 301, text, true, list | Shown as not found | AI output is checked | Invalid |
+| T-RAT-05 | Lookup | Page not opened, unknown page, no rates | Four answers | Refused, enter by hand | No rate without a source | Invalid |
+| T-RAT-06 | Lookup | Invented source | Script address | Replaced by the page that was read | Injection | Invalid |
+| T-RAT-07 | Lookup | Request format refused, limit reached | Two failures | Second try, then plain message | Recovery | Valid and invalid |
+| T-RAT-08 | Lookup | Outside the engine limits, unknown fuel | Four requests | Error 400 | Boundary values | Invalid |
+| T-RAT-09 | Access | Personal owner | Two requests | Error 403 | Role check | Invalid |
+| T-RAT-10 | Exchange rate | Working service | JPY twice | Four decimals, one request | Results kept for one day | Valid |
+| T-RAT-11 | Exchange rate | Missing, zero, text, server error | Four answers | Enter by hand | Deliberate failure | Invalid |
+| T-RAT-12 | Exchange rate | PKR, unknown, small letters | Three currencies | Error 404, no request | Input check | Invalid |
+| T-RAT-13 | Failures | Error of the library | Refused request | Turned into a plain error | Deliberate failure | Invalid |
+| T-RAT-14 | Daily limit | Boundary | Limit two, three lookups | Third refused | Stress limit | Invalid |
+
 ## Pages (NFR1)
 
 | ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
@@ -354,3 +373,6 @@ Gemini is replaced by a stand-in, so the tests are repeatable and free. `python 
 | T-WEB-54 | Assistant | HTML in the answer | Script image | Shown as text | Injection | Invalid |
 | T-WEB-94 | Assistant | Suggested question | One click | Asked at once, answer shown | Normal use | Valid |
 | T-WEB-95 | Profile | Agreed | "Turn off the assistant" | Agreement is taken back | State transition | Valid |
+| T-WEB-47 | Import costs | One rate not found | Rate typed in, then used | Duty, taxes and source filled in | User checks AI results | Valid |
+| T-WEB-96 | Import costs | Market rate fails, then works | Two requests | Typed rate kept, then today's rate filled in | Deliberate failure | Valid and invalid |
+| T-WEB-97 | Rate lookup | Engine below the limit | 49 cc | Stopped at the field, nothing sent | Boundary value | Invalid |
