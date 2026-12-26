@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (26 December 2026)
 
 - project structure for the front end and back end
 - health check and page headers
