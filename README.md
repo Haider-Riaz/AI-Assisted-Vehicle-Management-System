@@ -57,7 +57,7 @@ Set `BREVO_API_KEY` and `EMAIL_FROM` in `backend/.env`, then test it with `venv\
 
 ## Daily job
 
-`venv\Scripts\python manage.py daily_jobs` emails due reminders, tries failed emails again and removes old files and sign-in records. Schedule it once an hour on the server. It never sends the same reminder twice.
+`venv\Scripts\python manage.py daily_jobs` emails due reminders, tries failed emails again, removes old files and sign-in records, and makes one backup a day on the server. Schedule it once an hour on the server. It never sends the same reminder twice.
 
 ## Assistant and rate lookup
 
@@ -78,6 +78,10 @@ venv\Scripts\python serve.py
 ```
 
 This runs everything on http://localhost:8000, where the app can be installed from the browser's menu. Stop `runserver` first, because it uses the same port.
+
+## Backups
+
+`venv\Scripts\python manage.py backup` saves the database and all files. See `docs/operations.md` for restoring and encryption.
 
 ## Tests
 

@@ -1,6 +1,6 @@
 # Test plan
 
-Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-EXP`, `T-REM`, `T-ALR`, `T-DOC`, `T-INV`, `T-IMP`, `T-SAL`, `T-PAY`, `T-CUS`, `T-RPT`, `T-PRI`, `T-AI`, `T-RAT`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
+Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-EXP`, `T-REM`, `T-ALR`, `T-DOC`, `T-INV`, `T-IMP`, `T-SAL`, `T-PAY`, `T-CUS`, `T-RPT`, `T-BAK`, `T-PRI`, `T-AI`, `T-RAT`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
 
 ## Accounts (FR1)
 
@@ -262,6 +262,24 @@ Gemini is replaced by a stand-in, so the tests are repeatable and free. `python 
 | T-RAT-12 | Exchange rate | PKR, unknown, small letters | Three currencies | Error 404, no request | Input check | Invalid |
 | T-RAT-13 | Failures | Error of the library | Refused request | Turned into a plain error | Deliberate failure | Invalid |
 | T-RAT-14 | Daily limit | Boundary | Limit two, three lookups | Third refused | Stress limit | Invalid |
+
+## Backups and recovery (NFR2, NFR5)
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-BAK-01 | Backup and restore | Real database | Backup, delete a user and a file, restore | Both return, later records are gone | Full path | Valid |
+| T-BAK-02 | Encryption | Key set | Backup | Neither file can be read | Privacy | Valid |
+| T-BAK-03 | Restore | No key, wrong key | Two restores | Refused with a reason | Error guessing | Invalid |
+| T-BAK-04 | Restore | Answer other than "restore" | "yes" | Nothing is changed | Accident | Invalid |
+| T-BAK-05 | Restore | Unknown name, paths | Three names | Refused | Injection | Invalid |
+| T-BAK-06 | Keep the newest | Boundary | Limit two, four backups | Oldest removed | Boundary value | Valid |
+| T-BAK-07 | Restore | Strange file name in the backup | evil.sh | Not unpacked | Injection | Invalid |
+| T-BAK-08 | Backup | PostgreSQL tools missing | Backup | Says what to install | Deliberate failure | Invalid |
+| T-BAK-09 | Daily job | Twice on one day | Two runs | One backup | Schedule | Valid |
+| T-BAK-10 | Daily job | Backup fails | One run | Reported, other jobs still run | Deliberate failure | Invalid |
+| T-BAK-11 | Commands | List, new key | Two commands | Names, a valid key | Extra modes | Valid |
+| T-BAK-12 | Restore | Damaged file | End of the backup cut off | Refused with a reason | Deliberate failure | Invalid |
+| T-BAK-13 | Restore | Backup that did not finish | Marker removed | Not listed, not restored, a new one is due | State check | Invalid |
 
 ## Pages (NFR1)
 
