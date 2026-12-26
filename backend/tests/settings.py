@@ -8,4 +8,5 @@ EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 EMAIL_IN_BACKGROUND = False
 SECURE_SSL_REDIRECT = False
 PROXY_COUNT = 0
+GEMINI_API_KEY = "test-key"
 STORAGES["private"]["OPTIONS"]["location"] = tempfile.mkdtemp(prefix="apexfleet-")  # noqa: F405
