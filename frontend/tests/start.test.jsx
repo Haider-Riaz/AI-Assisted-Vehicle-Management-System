@@ -4,6 +4,13 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 // missing in the test browser
 vi.mock('../src/components/RaceLine.jsx', () => ({ default: () => null }))
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true
+}
+HTMLDialogElement.prototype.close = function () {
+  this.open = false
+}
+Element.prototype.scrollIntoView = () => {}
 vi.stubGlobal('matchMedia', () => ({ matches: true }))
 vi.stubGlobal(
   'ResizeObserver',

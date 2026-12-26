@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useConsent } from '../components/AiNotice.jsx'
 import AppShell from '../components/AppShell.jsx'
 import Button from '../components/Button.jsx'
 import Facts from '../components/Facts.jsx'
@@ -198,6 +199,28 @@ function OtherProfile({ role }) {
   )
 }
 
+// ai
+function AiChoice() {
+  const { user } = useSession()
+  const { save, failure } = useConsent()
+
+  return (
+    <div className="max-w-md space-y-5">
+      <p className="text-muted text-sm leading-relaxed">
+        {user.ai_consent
+          ? 'You agreed that questions and the records behind them go to Google Gemini, without names, phone numbers, emails, plates or chassis numbers.'
+          : 'The assistant is off. Open it to read the notice and turn it on.'}
+      </p>
+      <Notice>{failure}</Notice>
+      {user.ai_consent && (
+        <Button variant="outline" onClick={() => save(false)}>
+          Turn off the assistant
+        </Button>
+      )}
+    </div>
+  )
+}
+
 // installed app
 function InstallChoice() {
   const install = useInstall()
@@ -244,6 +267,9 @@ export default function ProfilePage({ role }) {
         </Panel>
         <Panel title={role === 'dealer' ? 'Personal owner profile' : 'Dealership profile'}>
           <OtherProfile role={role} />
+        </Panel>
+        <Panel title="AI assistant">
+          <AiChoice />
         </Panel>
         {!is_installed() && (
           <Panel title="App on this device">
