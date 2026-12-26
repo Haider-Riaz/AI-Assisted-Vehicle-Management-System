@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { ArrowLeftRight, LogOut, Menu, Search, X } from 'lucide-react'
+import { ArrowLeftRight, LogOut, Menu, MessageSquareText, Search, X } from 'lucide-react'
 import AlertBell from './AlertBell.jsx'
+import AssistantPanel from './AssistantPanel.jsx'
 import Logo from './Logo.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 import { profiles } from '../data/users.js'
 import { useSession } from '../store/Session.jsx'
 
-function Sidebar({ role, fixed, on_navigate }) {
+function Sidebar({ role, fixed, on_navigate, on_ask }) {
   const navigate = useNavigate()
   const { user, sign_out, switch_role } = useSession()
   const foot_ref = useRef(null)
@@ -100,6 +101,22 @@ function Sidebar({ role, fixed, on_navigate }) {
             Switch to {profiles[other].kind.toLowerCase()}
           </button>
         )}
+
+        <div className="border-accent bg-accent-soft mx-3 mb-3 rounded border-l-2 p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <MessageSquareText className="text-accent-ink size-4" strokeWidth={1.75} /> AI assistant
+          </p>
+          <p className="text-muted mt-1 text-xs leading-relaxed">
+            It answers from your own records.
+          </p>
+          <button
+            type="button"
+            onClick={on_ask}
+            className="bg-button text-button-ink hover:bg-button-hover mt-3 w-full rounded py-2 text-xs font-semibold transition-colors duration-300"
+          >
+            Open assistant
+          </button>
+        </div>
       </div>
     </div>
   )
@@ -108,6 +125,7 @@ function Sidebar({ role, fixed, on_navigate }) {
 export default function AppShell({ role, search, on_search, search_label, children }) {
   const profile = profiles[role]
   const [menu_open, set_menu_open] = useState(false)
+  const [assistant_open, set_assistant_open] = useState(false)
 
   useEffect(() => {
     if (!menu_open) return
@@ -119,7 +137,7 @@ export default function AppShell({ role, search, on_search, search_label, childr
   return (
     <div className="min-h-full lg:pl-60 print:pl-0">
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 lg:block">
-        <Sidebar fixed role={role} />
+        <Sidebar fixed role={role} on_ask={() => set_assistant_open(true)} />
       </aside>
 
       {/* mobile menu */}
@@ -131,7 +149,14 @@ export default function AppShell({ role, search, on_search, search_label, childr
             className="absolute inset-0 bg-[#0a121b]/60"
           />
           <div className="settle relative h-full w-64">
-            <Sidebar role={role} on_navigate={() => set_menu_open(false)} />
+            <Sidebar
+              role={role}
+              on_navigate={() => set_menu_open(false)}
+              on_ask={() => {
+                set_menu_open(false)
+                set_assistant_open(true)
+              }}
+            />
           </div>
         </div>
       )}
@@ -160,12 +185,24 @@ export default function AppShell({ role, search, on_search, search_label, childr
           </label>
         )}
         <div className="ml-auto flex items-center gap-2">
+          <button
+            onClick={() => set_assistant_open(true)}
+            className="border-line hover:border-accent hover:bg-accent-soft flex h-9 items-center gap-2 rounded border px-3 text-sm font-medium transition-colors duration-300 lg:hidden"
+          >
+            <MessageSquareText className="text-accent-ink size-4" strokeWidth={1.75} /> Ask
+          </button>
           {role === 'personal' && <AlertBell />}
           <ThemeToggle />
         </div>
       </header>
 
       <main className="mx-auto max-w-[1320px] px-4 pt-8 pb-28 sm:px-8 lg:py-10">{children}</main>
+
+      <AssistantPanel
+        open={assistant_open}
+        on_close={() => set_assistant_open(false)}
+        role={role}
+      />
     </div>
   )
 }

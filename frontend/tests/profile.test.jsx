@@ -14,6 +14,13 @@ vi.mock('../src/components/AlertBell.jsx', () => ({ default: () => null }))
 vi.mock('../src/store/Session.jsx', () => ({ useSession: vi.fn() }))
 
 // missing in the test browser
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true
+}
+HTMLDialogElement.prototype.close = function () {
+  this.open = false
+}
+Element.prototype.scrollIntoView = () => {}
 vi.stubGlobal('matchMedia', () => ({ matches: true }))
 vi.stubGlobal(
   'ResizeObserver',
@@ -91,4 +98,12 @@ test('T-WEB-77 an account with both profiles can switch', async () => {
   const buttons = screen.getAllByRole('button', { name: /Switch to dealership/ })
   fireEvent.click(buttons.at(-1))
   await waitFor(() => expect(switch_role).toHaveBeenCalledWith('dealer'))
+})
+
+test('T-WEB-95 the agreement to the assistant can be taken back', async () => {
+  api.mockResolvedValue({ user: { ...owner, ai_consent: false } })
+  open('personal', { ...owner, ai_consent: true })
+  press('Turn off the assistant')
+  await waitFor(() => expect(set_user).toHaveBeenCalledWith({ ...owner, ai_consent: false }))
+  expect(api).toHaveBeenCalledWith('PATCH', 'auth/profile/', { ai_consent: false })
 })

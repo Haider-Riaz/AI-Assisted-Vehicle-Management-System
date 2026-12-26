@@ -1,6 +1,6 @@
 # Test plan
 
-Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-EXP`, `T-REM`, `T-ALR`, `T-DOC`, `T-INV`, `T-IMP`, `T-SAL`, `T-PAY`, `T-CUS`, `T-RPT`, `T-PRI`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
+Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, `T-VEH`, `T-EXP`, `T-REM`, `T-ALR`, `T-DOC`, `T-INV`, `T-IMP`, `T-SAL`, `T-PAY`, `T-CUS`, `T-RPT`, `T-PRI`, `T-AI`, `T-SEC` and `T-PAG` are in `backend/tests`, `T-WEB` is in `frontend/tests`.
 
 ## Accounts (FR1)
 
@@ -218,6 +218,32 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-RPT-05 | Performance | 1 and 5 sales | Same page | Same number of database queries | Speed does not fall with size | Valid |
 | T-RPT-06 | PDF | Personal owner, visitor | Same address | Error 403 and 401 | Access control | Invalid |
 
+## AI assistant (FR11, UC6, NFR2)
+
+Gemini is replaced by a stand-in, so the tests are repeatable and free. `python manage.py check_ai` checks the real service.
+
+| ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-AI-01 | Ask | Records exist | Question on spending | Answer with the records used, unknown references dropped | Full path | Valid |
+| T-AI-02 | Accuracy | Figure not in the records | Invented amount | Marked for checking | AI mistakes are visible | Invalid |
+| T-AI-03 | Accuracy | Amounts, small numbers, years, none | Three texts | Only amounts are compared | Partition test | Valid |
+| T-AI-04 | Ask | Dealership | Who owes me money | Balances calculated by the server are sent | AI never calculates totals | Valid |
+| T-AI-05 | Read-only | Order to change records | "Delete every car" | Records unchanged, AI has no tools | Prompt attack | Invalid |
+| T-AI-06 | Consent | Not agreed | Question | Refused, nothing sent | Privacy | Invalid |
+| T-AI-07 | Privacy | Names, phone, email, city, supplier, chassis | Question, history and notes that hold them | None is sent, real name returns in the answer | Privacy | Valid |
+| T-AI-08 | Privacy | Number plate and chassis | Question and note with a plate | Neither is sent | Privacy | Valid |
+| T-AI-09 | Privacy | Full name, shared surname, part of a word, phone, amount | Five texts | Only personal details are hidden | Partition test | Valid |
+| T-AI-10 | Access | Another user's records | Question naming them | Not sent | Access control | Invalid |
+| T-AI-11 | Access | Profile not held, visitor | Two requests | Refused | Access control | Invalid |
+| T-AI-12 | Ask | Empty, 501 characters, unknown role, forged history, 7 messages | Five requests | Error 400, nothing sent | One case per partition | Invalid |
+| T-AI-13 | Failures | Limit, key, model, server, time-out, empty and broken answers | Nine failures | Plain message without details | Deliberate failure | Invalid |
+| T-AI-14 | Failures | No key | Question | "Not set up" | Configuration | Invalid |
+| T-AI-15 | Long history | More rows than the limit | Three expenses, limit two | Newest listed, totals complete | Large input | Valid |
+| T-AI-16 | Daily limit | Boundary | Limit two, three questions | Third refused | Stress limit | Invalid |
+| T-AI-17 | Ask | Reminders and documents | Open and done reminders, one policy | Due dates, distances and expiry are sent, file names are not | Full path | Valid |
+| T-AI-18 | Consent | Agreed, then taken back | Two questions | Off at first, second question refused and not sent | State transition | Valid and invalid |
+| T-AI-19 | Key check | Working and refused key | Command run twice | Result shown, key never shown | Secrets stay private | Valid and invalid |
+
 ## Pages (NFR1)
 
 | ID | Requirement/Function | Partition | Inputs | Expected outputs | Description | Valid/invalid |
@@ -321,3 +347,10 @@ Each ID matches the name or description of an automated test. `T-ACC`, `T-PRO`, 
 | T-WEB-62 | Record forms | Existing record | Six pages | Form opens with its values | Display | Valid |
 | T-WEB-92 | Dealership dashboard | 60 and 61 days in stock | Two cars | Only the car with 61 days is counted as slow | Boundary values | Valid |
 | T-WEB-93 | Dealership dashboard | Car chosen with the keyboard | Enter on a car in the chart | Its costs and expected loss are shown | Works without a mouse | Valid |
+| T-WEB-50 | Assistant | Not agreed | Open | Notice first, no question possible | Consent | Valid |
+| T-WEB-51 | Assistant | Two questions | Follow-up | Answer, records and earlier talk | Full path | Valid |
+| T-WEB-52 | Assistant | Unknown figure, missing data | One answer | Both are shown | AI mistakes are visible | Valid |
+| T-WEB-53 | Assistant | Component failure | Failed question, then retry | Question kept, failure left out of the talk | Deliberate failure | Invalid |
+| T-WEB-54 | Assistant | HTML in the answer | Script image | Shown as text | Injection | Invalid |
+| T-WEB-94 | Assistant | Suggested question | One click | Asked at once, answer shown | Normal use | Valid |
+| T-WEB-95 | Profile | Agreed | "Turn off the assistant" | Agreement is taken back | State transition | Valid |

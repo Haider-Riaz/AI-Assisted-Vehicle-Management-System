@@ -18,6 +18,7 @@ AI-assisted vehicle management for car owners and dealerships. Developed by Apex
 - front end: React, Vite, Tailwind CSS
 - back end: Python 3.12, Django, Django REST Framework
 - database: PostgreSQL
+- AI: Gemini API (server side only)
 
 ## First setup (Windows)
 
@@ -57,6 +58,15 @@ Set `BREVO_API_KEY` and `EMAIL_FROM` in `backend/.env`, then test it with `venv\
 ## Daily job
 
 `venv\Scripts\python manage.py daily_jobs` emails due reminders, tries failed emails again and removes old files and sign-in records. Schedule it once an hour on the server. It never sends the same reminder twice.
+
+## Assistant
+
+1. Create a free key at https://aistudio.google.com/apikey
+2. Add `GEMINI_API_KEY=your-key` to `backend/.env`
+3. Check it with `venv\Scripts\python manage.py check_ai`
+
+The model is set by `GEMINI_MODEL`.
+On Google's free plan, requests may be used to improve Google products. Names, phone numbers, email addresses, plates and chassis numbers are removed before anything is sent. Google asks for a paid plan before an app is offered to users in the UK, Switzerland or the EEA.
 
 ## Finished app
 

@@ -13,6 +13,7 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["id", "email", "new_email", "name", "showroom", "role", "roles", "joined_at"]
+        fields += ["ai_consent"]
         read_only_fields = fields
 
 
@@ -69,7 +70,7 @@ class ProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["name", "showroom"]
+        fields = ["name", "showroom", "ai_consent"]
 
     def validate_showroom(self, value):
         """Keep a showroom name on dealership profiles."""

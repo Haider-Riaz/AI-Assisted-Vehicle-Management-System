@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "apps.sales",
     "apps.expenses",
     "apps.reminders",
+    "apps.assistant",
 ]
 
 MIDDLEWARE = [
@@ -143,6 +144,7 @@ REST_FRAMEWORK = {
         "email": "5/hour",
         "link": "30/hour",
         "upload": "60/hour",
+        "assistant": "60/day",
     },
 }
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
@@ -230,6 +232,11 @@ IMPORT_CHARGES = {
 }
 CURRENCIES = ["JPY", "USD", "GBP", "AED", "PKR"]
 PAYMENT_METHODS = ["Bank transfer", "Pay order", "Cash", "Cheque"]
+
+# ai, used from the server only
+GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
+GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-3.5-flash-lite")
+GEMINI_TIMEOUT = env.int("GEMINI_TIMEOUT", default=45)
 
 # region
 LANGUAGE_CODE = "en-gb"
