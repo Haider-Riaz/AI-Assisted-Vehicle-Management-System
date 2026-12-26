@@ -8,7 +8,7 @@ import InventoryPage from '../src/pages/dealer/InventoryPage.jsx'
 import ReportsPage from '../src/pages/dealer/ReportsPage.jsx'
 import SalesPage from '../src/pages/dealer/SalesPage.jsx'
 import StoreProvider from '../src/store/Store.jsx'
-import { ApiError, api, api_blob } from '../src/lib/api.js'
+import { ApiError, api, api_blob, post } from '../src/lib/api.js'
 import { today } from '../src/lib/dates.js'
 import { millions } from '../src/lib/format.js'
 
@@ -16,6 +16,7 @@ vi.mock('../src/lib/api.js', async (original) => ({
   ...(await original()),
   api: vi.fn(),
   api_blob: vi.fn(),
+  post: vi.fn(),
 }))
 vi.mock('../src/components/AppShell.jsx', () => ({ default: ({ children }) => children }))
 HTMLDialogElement.prototype.showModal = function () {
@@ -329,4 +330,67 @@ test('T-WEB-91 the PDF of the chosen month is saved, and a failure is explained'
   await vi.waitFor(() => expect(save).toHaveBeenCalledOnce())
   expect(api_blob).toHaveBeenLastCalledWith('dealer/reports/2026/02/')
   expect(screen.queryByText('The server is not answering')).toBeNull()
+})
+
+test('T-WEB-47 found rates are checked by the user, then calculated by the server', async () => {
+  const rates = {
+    customs_duty: 35,
+    additional_customs_duty: 0,
+    regulatory_duty: 30,
+    excise_duty: 2.5,
+    sales_tax: 18,
+    value_addition_tax: 3,
+    income_tax: null,
+  }
+  post.mockImplementation(async (path) =>
+    path === 'dealer/import-rates/'
+      ? { rates, source: 'https://rates.example/a', date: today, note: '' }
+      : { duty: 656500, taxes: 400377 },
+  )
+  open(<ImportCostsPage />, '/?estimate=1')
+  await screen.findByLabelText('Price')
+  type('Currency', 'PKR')
+  type('Price', '1000000')
+  press('Find duty and tax rates')
+  type('Engine size in cc', '1000')
+  press('Find rates')
+  const income = await screen.findByLabelText('Advance income tax, %')
+  expect(screen.getByText('Not found')).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'rates.example' })).toBeTruthy()
+  fireEvent.change(income, { target: { value: '6' } })
+  press('Fill in duty and taxes')
+  await vi.waitFor(() => expect(screen.getByLabelText('Customs duty').value).toBe('656500'))
+  expect(post.mock.calls[1][1]).toMatchObject({
+    purchase: 1000000,
+    rates: { customs_duty: '35', income_tax: '6' },
+  })
+  expect(screen.getByLabelText('Source').value).toBe('https://rates.example/a')
+  expect(screen.getByText('PKR 2,056,877')).toBeTruthy()
+})
+
+test('T-WEB-96 the market rate is filled in, and a failure leaves the field alone', async () => {
+  open(<ImportCostsPage />, '/?estimate=1')
+  await screen.findByLabelText('Price')
+  type('Currency', 'JPY')
+  answer = () => {
+    throw new ApiError("Today's rate is not available. Enter it by hand", {})
+  }
+  type('PKR for 1 JPY', '1.90')
+  press('Use today’s market rate')
+  expect(await screen.findByText(/Enter it by hand/)).toBeTruthy()
+  expect(screen.getByLabelText('PKR for 1 JPY').value).toBe('1.90')
+  answer = () => ({ rate: 1.9457 })
+  press('Use today’s market rate')
+  await vi.waitFor(() => expect(screen.getByLabelText('PKR for 1 JPY').value).toBe('1.9457'))
+  expect(screen.getByText(/Customs and your bank use their own rate/)).toBeTruthy()
+})
+
+test('T-WEB-97 a senseless engine size is stopped before the lookup', async () => {
+  open(<ImportCostsPage />, '/?estimate=1')
+  await screen.findByLabelText('Price')
+  press('Find duty and tax rates')
+  type('Engine size in cc', '49')
+  press('Find rates')
+  expect(screen.getByText('Enter the engine size, like 1300')).toBeTruthy()
+  expect(post).not.toHaveBeenCalled()
 })
