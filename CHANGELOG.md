@@ -23,3 +23,4 @@
 - tests that users cannot reach the records of others
 - monthly reports with CSV and PDF download
 - dealership dashboard
+- assistant that answers from the user's own records, after agreement
