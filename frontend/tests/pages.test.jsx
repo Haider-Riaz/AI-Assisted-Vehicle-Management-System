@@ -14,7 +14,7 @@ import ExpensesPage from '../src/pages/personal/ExpensesPage.jsx'
 import RemindersPage from '../src/pages/personal/RemindersPage.jsx'
 import VehiclesPage from '../src/pages/personal/VehiclesPage.jsx'
 import StoreProvider from '../src/store/Store.jsx'
-import { api, post } from '../src/lib/api.js'
+import { api } from '../src/lib/api.js'
 import { add_days, today } from '../src/lib/dates.js'
 
 const user = {
@@ -35,7 +35,6 @@ vi.mock('../src/store/Session.jsx', () => ({
 vi.mock('../src/lib/api.js', async (original) => ({
   ...(await original()),
   api: vi.fn(),
-  post: vi.fn(),
 }))
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true

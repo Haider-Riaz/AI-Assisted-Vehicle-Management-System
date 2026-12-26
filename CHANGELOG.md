@@ -27,3 +27,4 @@
 - exchange rate and import duty lookup, with the source
 - encrypted backups and restore
 - browser, accessibility and speed tests
+- user guide and technical documentation
