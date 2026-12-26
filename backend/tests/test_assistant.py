@@ -268,8 +268,11 @@ def test_agreement_can_be_taken_back(owner, model):
     assert (reply.status_code, len(model.calls)) == (403, 1)
 
 
-def test_key_check_never_shows_the_key(model, settings, capsys):
+def test_key_check_never_shows_the_key(model, settings, capsys, monkeypatch):
     """T-AI-19"""
+    command = "apps.assistant.management.commands.check_ai"
+    monkeypatch.setattr(f"{command}.exchange_rate", lambda currency: {"rate": 1.95})
+    monkeypatch.setattr(f"{command}.find_rates", lambda *car: {"rates": {}})
     settings.GEMINI_API_KEY = "very-private"
     call_command("check_ai")
     model.result = errors.ClientError(403, {})

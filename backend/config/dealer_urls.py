@@ -4,6 +4,7 @@ from django.urls import path
 from rest_framework.routers import SimpleRouter
 
 from apps.expenses.views import BillViewSet
+from apps.importcost.views import ExchangeRateView, ImportDutyView, ImportRatesView
 from apps.inventory.views import InventoryViewSet
 from apps.reports.views import DealerPdfView, DealerRecordsView
 from apps.sales.views import CustomerViewSet, SaleViewSet
@@ -17,5 +18,8 @@ router.register("expenses", BillViewSet, basename="bill")
 urlpatterns = [
     path("records/", DealerRecordsView.as_view()),
     path("reports/<int:year>/<int:month>/", DealerPdfView.as_view()),
+    path("import-rates/", ImportRatesView.as_view()),
+    path("import-duty/", ImportDutyView.as_view()),
+    path("exchange-rate/<str:currency>/", ExchangeRateView.as_view()),
     *router.urls,
 ]

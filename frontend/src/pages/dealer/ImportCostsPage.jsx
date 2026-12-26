@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import AppShell from '../../components/AppShell.jsx'
 import Button from '../../components/Button.jsx'
+import Drawer from '../../components/Drawer.jsx'
 import Field from '../../components/Field.jsx'
 import Notice from '../../components/Notice.jsx'
 import PageHead from '../../components/PageHead.jsx'
@@ -13,8 +15,10 @@ import { today } from '../../lib/dates.js'
 import { pkr } from '../../lib/format.js'
 import { useServerForm } from '../../lib/useServerForm.js'
 import { amount_error, past_date_error, required, to_number } from '../../lib/validate.js'
+import { api } from '../../lib/api.js'
 import { find, total } from '../../store/ledger.js'
 import { useStore } from '../../store/Store.jsx'
+import RateLookup from './RateLookup.jsx'
 
 const charges = ['freight', 'insurance', 'duty', 'taxes', 'port', 'transport', 'other']
 const by_hand = 'Entered by hand'
@@ -82,6 +86,35 @@ function CostForm({ car }) {
     .map(([key, amount]) => ({ key, label: cost_labels[key], amount }))
   const landed = total(parts)
   const asking = safe(values.asking)
+  const amounts = purchase > 0 && {
+    purchase,
+    freight: costs.freight,
+    insurance: costs.insurance,
+  }
+
+  // today's exchange rate
+  const [exchange, set_exchange] = useState({})
+  const [finding, set_finding] = useState(false)
+  async function fetch_rate() {
+    const { currency } = values
+    set_exchange({ busy: true })
+    try {
+      const { rate: today_rate } = await api('GET', `dealer/exchange-rate/${currency}/`)
+      set('rate', String(today_rate))
+      set_exchange({ currency })
+    } catch (error) {
+      set_exchange({ failure: error.message })
+    }
+  }
+
+  function use_rates({ duty, taxes }, found) {
+    set('duty', String(duty))
+    set('taxes', String(taxes))
+    set('source_type', 'official')
+    set('source', found.source.slice(0, 160))
+    set('rate_date', found.date)
+    set_finding(false)
+  }
   const live = { id: 'live', imported: true, parts, landed, asking, profit: asking - landed }
 
   return (
@@ -100,9 +133,48 @@ function CostForm({ car }) {
               />
             )}
           </div>
+          {values.currency !== 'PKR' && (
+            <div className="mt-4 space-y-3 text-sm">
+              <button
+                type="button"
+                onClick={fetch_rate}
+                disabled={exchange.busy}
+                className="text-accent-ink font-semibold underline-offset-4 hover:underline disabled:opacity-60"
+              >
+                {exchange.busy ? 'Getting the rate' : 'Use today’s market rate'}
+              </button>
+              {exchange.currency === values.currency && (
+                <p className="text-muted">
+                  Customs and your bank use their own rate, which can differ.{' '}
+                  <a
+                    href="https://www.exchangerate-api.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-4"
+                  >
+                    Rates By Exchange Rate API
+                  </a>
+                </p>
+              )}
+              <Notice>{exchange.failure}</Notice>
+            </div>
+          )}
         </Panel>
 
-        <Panel title="Charges in PKR" note="Leave a charge empty if it does not apply">
+        <Panel
+          title="Charges in PKR"
+          note="Leave a charge empty if it does not apply"
+          action={
+            <Button
+              type="button"
+              variant="outline"
+              className="px-3 py-2"
+              onClick={() => set_finding(true)}
+            >
+              Find duty and tax rates
+            </Button>
+          }
+        >
           <div className="grid gap-6 sm:grid-cols-2">
             {charges.map((key) => (
               <Field
@@ -173,6 +245,16 @@ function CostForm({ car }) {
           )}
         </Panel>
       </div>
+
+      {finding && (
+        <Drawer
+          title="Find duty and tax rates"
+          note="AI reads published rate pages. You check the rates, then the server calculates."
+          on_close={() => set_finding(false)}
+        >
+          <RateLookup amounts={amounts || null} on_use={use_rates} />
+        </Drawer>
+      )}
     </div>
   )
 }

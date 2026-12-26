@@ -59,13 +59,13 @@ Set `BREVO_API_KEY` and `EMAIL_FROM` in `backend/.env`, then test it with `venv\
 
 `venv\Scripts\python manage.py daily_jobs` emails due reminders, tries failed emails again and removes old files and sign-in records. Schedule it once an hour on the server. It never sends the same reminder twice.
 
-## Assistant
+## Assistant and rate lookup
 
 1. Create a free key at https://aistudio.google.com/apikey
 2. Add `GEMINI_API_KEY=your-key` to `backend/.env`
 3. Check it with `venv\Scripts\python manage.py check_ai`
 
-The model is set by `GEMINI_MODEL`.
+The model is set by `GEMINI_MODEL`, the pages used for import duty by `IMPORT_PAGES`.
 On Google's free plan, requests may be used to improve Google products. Names, phone numbers, email addresses, plates and chassis numbers are removed before anything is sent. Google asks for a paid plan before an app is offered to users in the UK, Switzerland or the EEA.
 
 ## Finished app
