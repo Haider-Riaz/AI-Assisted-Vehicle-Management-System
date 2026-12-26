@@ -92,13 +92,14 @@ cd ..\frontend
 npm test
 ```
 
-The test plan is in `docs/test-plan.md`. GitHub runs the same tests on every push.
+Browser tests, the speed test and all reports are described in `docs/testing.md`. The test plan is in `docs/test-plan.md`. GitHub runs the same tests on every push.
 
 ## Folders
 
 ```
 frontend/   react app
 backend/    django api
+e2e/        browser tests
 docs/       documentation and test plan
 ```
 

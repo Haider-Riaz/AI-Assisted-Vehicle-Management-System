@@ -26,3 +26,4 @@
 - assistant that answers from the user's own records, after agreement
 - exchange rate and import duty lookup, with the source
 - encrypted backups and restore
+- browser, accessibility and speed tests
