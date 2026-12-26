@@ -92,7 +92,18 @@ cd ..\frontend
 npm test
 ```
 
-Browser tests, the speed test and all reports are described in `docs/testing.md`. The test plan is in `docs/test-plan.md`. GitHub runs the same tests on every push.
+Browser tests, the speed test and all reports are described in `docs/testing.md`. The test plan is in `docs/test-plan.md`, and `docs/traceability.md` links every requirement to its tests. GitHub runs the same tests on every push.
+
+## Documentation
+
+The user guide is in `docs/user-guide.md`. To make the technical documentation from the code:
+
+```
+cd backend
+venv\Scripts\python -m sphinx -b html ../docs ../docs/_build/html
+```
+
+Then open `docs/_build/html/index.html`.
 
 ## Folders
 
@@ -100,7 +111,7 @@ Browser tests, the speed test and all reports are described in `docs/testing.md`
 frontend/   react app
 backend/    django api
 e2e/        browser tests
-docs/       documentation and test plan
+docs/       user guide, technical documentation and test plan
 ```
 
 ## How it was built
