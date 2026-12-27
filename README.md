@@ -4,14 +4,14 @@ AI-assisted vehicle management for car owners and dealerships. Developed by Apex
 
 ## Team
 
-| Member | Part |
-| --- | --- |
+| Member                        | Part                                                    |
+| ----------------------------- | ------------------------------------------------------- |
 | Muhammad Haider Riaz (leader) | Setup, accounts, security, shared design, documentation |
-| Muhammad Rafey Waseem | Profile, vehicles, reminders |
-| Muhammad Farzam Haider | Documents, landed cost, inventory |
-| Mahnoor Fatima | Import costs, expenses, personal dashboard |
-| Shahzeen Shaukat | Sales, reports, dealership dashboard |
-| Jannat Iqbal | Assistant, rate lookup, backups, browser tests |
+| Muhammad Rafey Waseem         | Profile, vehicles, reminders                            |
+| Muhammad Farzam Haider        | Documents, landed cost, inventory                       |
+| Mahnoor Fatima                | Import costs, expenses, personal dashboard              |
+| Shahzeen Shaukat              | Sales, reports, dealership dashboard                    |
+| Jannat Iqbal                  | Assistant, rate lookup, backups, browser tests          |
 
 ## Built with
 
@@ -113,7 +113,3 @@ backend/    django api
 e2e/        browser tests
 docs/       user guide, technical documentation and test plan
 ```
-
-## How it was built
-
-The team specified and designed the system in coursework 1. We first built the app together in a private repository on one shared laptop, and then added it here part by part. The code was written with the help of Claude, an AI assistant by Anthropic. The team directed, ran and checked it.

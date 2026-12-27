@@ -16,7 +16,6 @@ Open an issue with the `bug` label. Say what you did, what happened and what you
 
 ## Code style
 
-- names without capital letters, apart from React components and hooks
 - Black for Python, Prettier for JavaScript
 - a short description for every Python class and function
 - never commit `.env`, keys, real customer data or uploaded files
